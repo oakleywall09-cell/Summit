@@ -266,6 +266,57 @@ addModelClones(
   './assets/environment/boulder/boulder_01_1k.gltf',
   rockPlacements, 3.2, 32, addFallbackRock
 );
+
+// Wind-shaped snow deposition around obstacles. These are actual raised,
+ // asymmetric snow forms following the terrain, not flat white decals.
+function buildSnowDrifts(){
+ const verts=[],normals=[],uv=[],indices=[];
+ const obstacles=[
+  ...treePlacements.map(p=>({x:p.x,z:p.z,r:1.0*(p.scale||1),h:.48*(p.scale||1)})),
+  ...rockPlacements.map(p=>({x:p.x,z:p.z,r:.95*(p.s||1),h:.34*(p.s||1)}))
+ ];
+ const radial=10,rings=4;
+ for(const o of obstacles){
+  const angle=Math.atan2(o.z+195,o.x-18)+Math.PI*.35;
+  const windX=Math.cos(angle),windZ=Math.sin(angle);
+  const base=verts.length/3;
+  for(let k=0;k<=rings;k++){
+   const t=k/rings;
+   for(let j=0;j<radial;j++){
+    const a=j/radial*Math.PI*2;
+    const ca=Math.cos(a),sa=Math.sin(a);
+    // Deep windward bank, a lower elongated lee-side tail.
+    const along=ca*windX+sa*windZ;
+    const across=-ca*windZ+sa*windX;
+    const tail=along<0?1.55:1.0;
+    const rx=o.r*(1.05+Math.max(0,along)*.34)*tail;
+    const rz=o.r*(.82+Math.max(0,along)*.12);
+    const x=o.x+ca*rx*t, z=o.z+sa*rz*t;
+    const mound=Math.pow(Math.max(0,1-t*t),1.65)*o.h;
+    const shoulder=Math.exp(-Math.pow((along-.15)/.42,2))*Math.max(0,across)*o.h*.23;
+    const y=terrain(x,z)+mound+shoulder;
+    verts.push(x,y,z);uv.push(x/5,z/5);
+   }
+  }
+  for(let k=0;k<rings;k++)for(let j=0;j<radial;j++){
+   const a=base+k*radial+j,b=base+k*radial+(j+1)%radial;
+   const c=a+radial,d=b+radial;
+   indices.push(a,b,c,b,d,c);
+  }
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+ geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ geo.setIndex(indices);geo.computeVertexNormals();
+ const material=new THREE.MeshPhysicalMaterial({
+  color:0xf0f5f7,map:snowTexture,bumpMap:snowTexture,bumpScale:.065,
+  roughness:.72,clearcoat:.12,clearcoatRoughness:.48,envMapIntensity:1.0
+ });
+ const drifts=new THREE.Mesh(geo,material);
+ drifts.receiveShadow=true;drifts.castShadow=true;scene.add(drifts);
+}
+buildSnowDrifts();
+
 // Efficient distant forest: four instanced crown layers plus instanced trunks.
 function addInstancedForest(placements, detailedCount) {
   const distant=placements.slice(detailedCount); if(!distant.length)return;
