@@ -390,7 +390,12 @@ function buildAlpineMicroDetails(){
   {kind:'blue-ice',mat:new THREE.MeshPhysicalMaterial({color:0x8eafbd,roughness:.24,metalness:.02,transmission:.08,clearcoat:.55}),count:75},
   {kind:'stone-chip',mat:new THREE.MeshStandardMaterial({color:0x626b70,roughness:.95}),count:180},
   {kind:'frozen-grass',mat:new THREE.MeshStandardMaterial({color:0x5c6652,roughness:1}),count:100},
-  {kind:'pine-litter',mat:new THREE.MeshStandardMaterial({color:0x716c5a,roughness:1}),count:120}
+  {kind:'pine-litter',mat:new THREE.MeshStandardMaterial({color:0x716c5a,roughness:1}),count:120},
+  {kind:'snow-crust',mat:new THREE.MeshPhysicalMaterial({color:0xe2edf0,roughness:.62,clearcoat:.22}),count:150},
+  {kind:'pine-cone',mat:new THREE.MeshStandardMaterial({color:0x594333,roughness:1}),count:95},
+  {kind:'lichen-rock',mat:new THREE.MeshStandardMaterial({color:0x777b61,roughness:1}),count:125},
+  {kind:'ice-shard',mat:new THREE.MeshPhysicalMaterial({color:0x9fc8d8,roughness:.2,transmission:.12,clearcoat:.7}),count:90},
+  {kind:'twig-cluster',mat:new THREE.MeshStandardMaterial({color:0x51483d,roughness:1}),count:130}
  ];
  const variantsPerFamily=10;
  const dummy=new THREE.Object3D();
@@ -407,6 +412,9 @@ function buildAlpineMicroDetails(){
    else if(family.kind==='stone-chip')geometry=new THREE.DodecahedronGeometry(.16+v*.035,v%2);
    else if(family.kind==='frozen-grass')geometry=new THREE.ConeGeometry(.045+v*.006,.34+v*.035,4+(v%3));
    else if(family.kind==='pine-litter')geometry=new THREE.ConeGeometry(.035+v*.004,.5+v*.04,5);
+   else if(family.kind==='pine-cone')geometry=new THREE.ConeGeometry(.105+v*.008,.28+v*.018,6+(v%3));
+   else if(family.kind==='ice-shard')geometry=new THREE.ConeGeometry(.09+v*.009,.42+v*.045,5+(v%3));
+   else if(family.kind==='twig-cluster')geometry=new THREE.CylinderGeometry(.012*variation,.032*variation,.8+v*.07,4);
    else geometry=new THREE.SphereGeometry(.55+v*.045,9+(v%3),5);
    geometry.computeVertexNormals();
    const mesh=new THREE.InstancedMesh(geometry,family.mat,variantCount);
@@ -419,12 +427,14 @@ function buildAlpineMicroDetails(){
     if(y<4||y>68||runCorridor)continue;
     const hash=(v*13+placed*7+families.indexOf(family)*3)%variantsPerFamily;
     if(hash!==v)continue;
-    const size=family.kind==='dirty-snow'||family.kind==='packed-snow'||family.kind==='blue-ice'?.45+rand()*1.1:.55+rand()*1.3;
-    dummy.position.set(x,y+(family.kind==='dirty-snow'||family.kind==='packed-snow'||family.kind==='blue-ice'?.025:.08),z);
+    const flatPatch=['dirty-snow','packed-snow','blue-ice','snow-crust','lichen-rock'].includes(family.kind);
+    const size=flatPatch?.45+rand()*1.1:.55+rand()*1.3;
+    dummy.position.set(x,y+(flatPatch?.025:.08),z);
     dummy.rotation.set((rand()-.5)*.24,rand()*Math.PI*2,0);
-    if(['log','dead-branch','exposed-root','pine-litter'].includes(family.kind))dummy.rotation.z=Math.PI/2+(rand()-.5)*.24;
-    if(family.kind==='frozen-grass')dummy.rotation.set((rand()-.5)*.4,rand()*Math.PI*2,(rand()-.5)*.4);
-    if(family.kind==='dirty-snow'||family.kind==='packed-snow'||family.kind==='blue-ice')dummy.scale.set(size,.045+rand()*.035,size*(.55+rand()*.4));
+    if(['log','dead-branch','exposed-root','pine-litter','twig-cluster'].includes(family.kind))dummy.rotation.z=Math.PI/2+(rand()-.5)*.24;
+    if(['frozen-grass','ice-shard'].includes(family.kind))dummy.rotation.set((rand()-.5)*.4,rand()*Math.PI*2,(rand()-.5)*.4);
+    if(flatPatch)dummy.scale.set(size,.045+rand()*.035,size*(.55+rand()*.4));
+    else if(family.kind==='pine-cone')dummy.scale.set(.7+rand()*.6,.7+rand()*.7,.7+rand()*.6);
     else if(family.kind==='stone-chip')dummy.scale.set(size*(.7+rand()*.6),size*(.35+rand()*.35),size*(.65+rand()*.55));
     else dummy.scale.set(size*(.55+rand()*.65),size*(.6+rand()*.65),size*(.55+rand()*.65));
     dummy.updateMatrix();mesh.setMatrixAt(placed,dummy.matrix);
@@ -433,6 +443,10 @@ function buildAlpineMicroDetails(){
     if(family.kind==='packed-snow')tempColor.setHSL(.55,.12,.78+rand()*.1);
     if(family.kind==='dirty-snow')tempColor.setHSL(.12,.08,.57+rand()*.12);
     if(family.kind==='frozen-grass')tempColor.setHSL(.24,.18,.28+rand()*.12);
+    if(family.kind==='snow-crust')tempColor.setHSL(.56,.12,.82+rand()*.1);
+    if(family.kind==='pine-cone'||family.kind==='twig-cluster')tempColor.setHSL(.075,.28,.25+rand()*.18);
+    if(family.kind==='lichen-rock')tempColor.setHSL(.22,.14,.42+rand()*.16);
+    if(family.kind==='ice-shard')tempColor.setHSL(.54,.3,.7+rand()*.15);
     mesh.setColorAt(placed,tempColor);placed++;
    }
    mesh.count=placed;mesh.instanceMatrix.needsUpdate=true;
