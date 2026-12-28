@@ -1,1 +1,1 @@
-Run full browser and gameplay validation after JavaScript newline repair.
+Validate the alpine micro-detail variants and local detail asset loader.
