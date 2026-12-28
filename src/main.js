@@ -8,6 +8,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = true;
+renderer.physicallyCorrectLights = true;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
@@ -53,17 +54,17 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe9c4, 3.6);
 sun.position.set(-180, 260, 120);
 sun.castShadow = true;
-sun.shadow.mapSize.set(3072, 3072);
-sun.shadow.camera.left = -220; sun.shadow.camera.right = 220;
-sun.shadow.camera.top = 220; sun.shadow.camera.bottom = -220;
+sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.camera.left = -185; sun.shadow.camera.right = 185;
+sun.shadow.camera.top = 185; sun.shadow.camera.bottom = -185;
 sun.shadow.camera.near = 1; sun.shadow.camera.far = 650;
 sun.shadow.bias = -0.00012;
-sun.shadow.normalBias = 0.035;
-sun.shadow.radius = 3;
+sun.shadow.normalBias = 0.025;
+sun.shadow.radius = 4;
 scene.add(sun);
 
 const mat = (color, roughness=1, metalness=0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-const snowMat = new THREE.MeshPhysicalMaterial({ color: 0xeaf2f5, roughness: 0.72, metalness: 0, clearcoat: 0.18, clearcoatRoughness: 0.42, envMapIntensity: 0.85 });
+const snowMat = new THREE.MeshPhysicalMaterial({ color: 0xeaf2f5, roughness: 0.58, metalness: 0, clearcoat: 0.28, clearcoatRoughness: 0.32, envMapIntensity: 1.12 });
 const iceMat = mat(0xb8d2df, 0.36, 0.08);
 const rockMat = mat(0x59646a);
 const darkRock = mat(0x39454c);
@@ -180,7 +181,7 @@ snowTexture.wrapS = snowTexture.wrapT = THREE.RepeatWrapping;
 snowTexture.repeat.set(1,1);
 snowTexture.colorSpace = THREE.SRGBColorSpace;
 snowTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(),8);
-const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshPhysicalMaterial({map:snowTexture,vertexColors:true,roughness:0.76,metalness:0,clearcoat:0.24,clearcoatRoughness:0.38,envMapIntensity:0.9}));
+const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshPhysicalMaterial({map:snowTexture,vertexColors:true,roughness:0.66,bumpMap:snowTexture,bumpScale:0.10,metalness:0,clearcoat:0.28,clearcoatRoughness:0.32,envMapIntensity:1.08}));
 mountain.receiveShadow = true;
 scene.add(mountain);
 
@@ -488,6 +489,112 @@ function emitSnowSpray(position,side,sideways,backward){
   side.z*sideways*(1.5+rand()*3)+backward.z*(1+rand()*2)+(rand()-.5)*1.5
  );
 }
+
+// Individual wind-driven snowflakes. Each flake has its own position and
+// velocity; flakes that meet a tree canopy settle and remain there.
+const flakeCount=1900;
+const flakePositions=new Float32Array(flakeCount*3);
+const flakeVelocity=new Float32Array(flakeCount*3);
+const flakeStuck=new Uint8Array(flakeCount);
+const flakeGeometry=new THREE.BufferGeometry();
+for(let i=0;i<flakeCount;i++){
+  flakePositions[i*3]=(rand()-.5)*100;
+  flakePositions[i*3+1]=8+rand()*34;
+  flakePositions[i*3+2]=(rand()-.5)*100;
+  flakeVelocity[i*3]=(rand()-.5)*.8;
+  flakeVelocity[i*3+1]=-(.8+rand()*1.8);
+  flakeVelocity[i*3+2]=(rand()-.5)*.8;
+}
+flakeGeometry.setAttribute('position',new THREE.BufferAttribute(flakePositions,3));
+const flakeMaterial=new THREE.PointsMaterial({
+  color:0xffffff,size:.16,transparent:true,opacity:.88,
+  depthWrite:false,sizeAttenuation:true
+});
+const snowfall=new THREE.Points(flakeGeometry,flakeMaterial);
+snowfall.frustumCulled=false;
+scene.add(snowfall);
+
+// Spatial lookup keeps tree/flake contact tests local instead of scanning
+// the entire forest for every particle.
+const treeCells=new Map();
+const treeCellSize=12;
+for(const p of treePlacements){
+  const key=Math.floor(p.x/treeCellSize)+','+Math.floor(p.z/treeCellSize);
+  if(!treeCells.has(key))treeCells.set(key,[]);
+  treeCells.get(key).push(p);
+}
+function respawnFlake(i,origin){
+  flakePositions[i*3]=origin.x+(rand()-.5)*100;
+  flakePositions[i*3+1]=origin.y+9+rand()*34;
+  flakePositions[i*3+2]=origin.z+(rand()-.5)*100;
+  flakeVelocity[i*3]=(rand()-.5)*.8;
+  flakeVelocity[i*3+1]=-(.8+rand()*1.8);
+  flakeVelocity[i*3+2]=(rand()-.5)*.8;
+  flakeStuck[i]=0;
+}
+function updateSnowfall(dt,windTime){
+  const windX=1.05+Math.sin(windTime*.19)*.72;
+  const windZ=.32+Math.cos(windTime*.14)*.55;
+  const origin=rider.position;
+  for(let i=0;i<flakeCount;i++){
+    if(flakeStuck[i])continue;
+    const j=i*3;
+    flakeVelocity[j]=THREE.MathUtils.damp(flakeVelocity[j],windX+Math.sin(windTime*1.8+i*.07)*.35,1.1,dt);
+    flakeVelocity[j+2]=THREE.MathUtils.damp(flakeVelocity[j+2],windZ+Math.cos(windTime*1.4+i*.05)*.28,1.1,dt);
+    flakePositions[j]+=flakeVelocity[j]*dt;
+    flakePositions[j+1]+=flakeVelocity[j+1]*dt;
+    flakePositions[j+2]+=flakeVelocity[j+2]*dt;
+    const x=flakePositions[j],y=flakePositions[j+1],z=flakePositions[j+2];
+    // Approximate the layered canopy envelope of the nearby pine models.
+    const cx=Math.floor(x/treeCellSize),cz=Math.floor(z/treeCellSize);
+    let settled=false;
+    for(let ox=-1;ox<=1&&!settled;ox++)for(let oz=-1;oz<=1&&!settled;oz++){
+      const nearby=treeCells.get((cx+ox)+','+(cz+oz));
+      if(!nearby)continue;
+      for(const tree of nearby){
+        const dx=x-tree.x,dz=z-tree.z,scale=tree.scale||1;
+        const canopyY=terrain(tree.x,tree.z);
+        const height=y-canopyY;
+        const radius=1.75*scale;
+        if(height>2.0*scale&&height<9.2*scale&&dx*dx+dz*dz<radius*radius){
+          flakeStuck[i]=1;
+          flakePositions[j+1]=canopyY+Math.min(9.1*scale,Math.max(2.1*scale,height));
+          settled=true;break;
+        }
+      }
+    }
+    if(settled)continue;
+    if(y<terrain(x,z)+.15||Math.abs(x-origin.x)>62||Math.abs(z-origin.z)>62){
+      respawnFlake(i,origin);
+    }
+  }
+  flakeGeometry.attributes.position.needsUpdate=true;
+}
+let treeHitCooldown=0;
+function checkTreeImpact(dt){
+  treeHitCooldown=Math.max(0,treeHitCooldown-dt);
+  if(treeHitCooldown>0||state.speed<4)return;
+  const cx=Math.floor(rider.position.x/treeCellSize),cz=Math.floor(rider.position.z/treeCellSize);
+  for(let ox=-1;ox<=1;ox++)for(let oz=-1;oz<=1;oz++){
+    const nearby=treeCells.get((cx+ox)+','+(cz+oz));
+    if(!nearby)continue;
+    for(const tree of nearby){
+      const dx=rider.position.x-tree.x,dz=rider.position.z-tree.z;
+      const radius=1.25*(tree.scale||1)+.65;
+      if(dx*dx+dz*dz<radius*radius&&rider.position.y<terrain(tree.x,tree.z)+9*(tree.scale||1)){
+        const side=new THREE.Vector3(Math.cos(state.heading),0,Math.sin(state.heading));
+        const rear=new THREE.Vector3(-Math.sin(state.heading),0,Math.cos(state.heading));
+        const hit=rider.position.clone();hit.y=terrain(tree.x,tree.z)+2.2;
+        for(let k=0;k<34;k++)emitSnowSpray(hit,side,(rand()-.5)*3,rear);
+        state.speed*=.48;
+        rider.position.x+=dx*.22;rider.position.z+=dz*.22;
+        treeHitCooldown=.7;
+        return;
+      }
+    }
+  }
+}
+
 const menu=document.querySelector('#main-menu');
 document.body.classList.add('menu-open');
 document.querySelector('#play-button').addEventListener('click',()=>{
@@ -561,6 +668,8 @@ function frame(){
   if(sprayLife[i]<=0)sprayPositions[i*3+1]=-1000;
  }
  sprayGeometry.attributes.position.needsUpdate=true;
+ updateSnowfall(dt,clock.elapsedTime);
+ checkTreeImpact(dt);
  const camOffset=new THREE.Vector3(Math.sin(state.heading)*10,7+state.speed*.07,Math.cos(state.heading)*15);
  target.copy(rider.position).add(new THREE.Vector3(0,1.2,0));
  follow.copy(rider.position).add(camOffset);
