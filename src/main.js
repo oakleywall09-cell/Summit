@@ -497,36 +497,36 @@ async function loadAlpineDetailLibrary(){
   window.__SUMMIT_DETAIL_MODELS_TOTAL__=assets.length;
   const loader=new GLTFLoader();
   let loaded=0;
-  for(const asset of assets){
-   const p=new Promise(resolve=>loader.load(asset.path,gltf=>{
-    const source=gltf.scene;source.updateMatrixWorld(true);
-    const bounds=new THREE.Box3().setFromObject(source);
-    const size=bounds.getSize(new THREE.Vector3());
-    const height=Math.max(.01,size.y);
-    const words=(asset.name+' '+asset.category+' '+(asset.tags||[]).join(' ')).toLowerCase();
-    const target=/branch|twig|log|root|wood|stump/.test(words)?1.65:
-      /rock|stone|boulder|pebble/.test(words)?.85:
-      /grass|plant|shrub|bush|fern/.test(words)?.72:1.15;
-    const scale=target/height;
-    const instance=source.clone(true);
-    instance.scale.setScalar(scale);
-    let x=0,z=0,y=0,found=false;
-    for(let tries=0;tries<30;tries++){
-     x=(rand()-.5)*520;z=(rand()-.5)*520;y=terrain(x,z);
-     if(y>4&&y<66&&!(Math.abs(x-(z*.12+5))<12&&z<90)){found=true;break;}
-    }
-    if(found){
-     instance.position.set(x-(bounds.min.x+bounds.max.x)*.5*scale,
-       y-bounds.min.y*scale,z-(bounds.min.z+bounds.max.z)*.5*scale);
-     instance.rotation.y=rand()*Math.PI*2;
-     instance.traverse(node=>{if(node.isMesh){node.castShadow=false;node.receiveShadow=true;}});
-     scene.add(instance);loaded++;
-    }
-    resolve();
-   },undefined,error=>{console.warn('Detail asset skipped:',asset.slug,error);resolve();}));
-   await p;
+  const loadOne=asset=>new Promise(resolve=>loader.load(asset.path,gltf=>{
+   const source=gltf.scene;source.updateMatrixWorld(true);
+   const bounds=new THREE.Box3().setFromObject(source);
+   const size=bounds.getSize(new THREE.Vector3());
+   const height=Math.max(.01,size.y);
+   const words=(asset.name+' '+asset.category+' '+(asset.tags||[]).join(' ')).toLowerCase();
+   const target=/branch|twig|log|root|wood|stump/.test(words)?1.65:
+     /rock|stone|boulder|pebble/.test(words)?.85:
+     /grass|plant|shrub|bush|fern/.test(words)?.72:1.15;
+   const scale=target/height,instance=source.clone(true);
+   instance.scale.setScalar(scale);
+   let x=0,z=0,y=0,found=false;
+   for(let tries=0;tries<30;tries++){
+    x=(rand()-.5)*520;z=(rand()-.5)*520;y=terrain(x,z);
+    if(y>4&&y<66&&!(Math.abs(x-(z*.12+5))<12&&z<90)){found=true;break;}
+   }
+   if(found){
+    instance.position.set(x-(bounds.min.x+bounds.max.x)*.5*scale,
+      y-bounds.min.y*scale,z-(bounds.min.z+bounds.max.z)*.5*scale);
+    instance.rotation.y=rand()*Math.PI*2;
+    instance.traverse(node=>{if(node.isMesh){node.castShadow=false;node.receiveShadow=true;}});
+    scene.add(instance);loaded++;
+   }
+   resolve();
+  },undefined,error=>{console.warn('Detail asset skipped:',asset.slug,error);resolve();}));
+  // Small batches avoid a long serial waterfall without overwhelming phones.
+  for(let i=0;i<assets.length;i+=6){
+   await Promise.all(assets.slice(i,i+6).map(loadOne));
+   window.__SUMMIT_DETAIL_MODELS_LOADED__=loaded;
   }
-  window.__SUMMIT_DETAIL_MODELS_LOADED__=loaded;
   console.info('SUMMIT locally bundled CC0 detail models loaded:',loaded);
  }catch(error){console.info('SUMMIT detail library:',error.message);}
 }
