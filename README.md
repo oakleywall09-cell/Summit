@@ -21,4 +21,4 @@ Use a local static web server to serve this folder, then open its URL in a moder
 
 ## Development status
 
-The repository is being initialized. Terrain, movement, camera, assets, and presentation will be developed in stages. This is an evolving indie game project, not an AAA production.
+The game includes a procedural alpine mountain, skiing and snowboarding controls, weather particles, snowdrifts, and a growing library of CC0 environment assets. The detail-model vendor workflow targets up to 100 unique Poly Haven nature and surface-detail models, with procedural micro-detail variants as a fallback and performance-friendly supplement. This is an evolving indie game project, not an AAA production.
