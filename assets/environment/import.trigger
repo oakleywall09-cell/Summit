@@ -1,1 +1,1 @@
-Download and bundle Poly Haven CC0 pine and boulder models with all glTF dependencies.
+Retry complete Poly Haven CC0 model bundle after correcting official texture paths.
