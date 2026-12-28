@@ -458,6 +458,35 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 const clock=new THREE.Clock();
+
+// Lightweight pooled snow spray. Particles are reused rather than allocated
+// during play, keeping the carving trail inexpensive for browser GPUs.
+const sprayCount=320;
+const sprayPositions=new Float32Array(sprayCount*3);
+const sprayLife=new Float32Array(sprayCount);
+const sprayVelocity=Array.from({length:sprayCount},()=>new THREE.Vector3());
+const sprayGeometry=new THREE.BufferGeometry();
+sprayGeometry.setAttribute('position',new THREE.BufferAttribute(sprayPositions,3));
+const sprayMaterial=new THREE.PointsMaterial({
+ color:0xf3f8fb,size:0.78,transparent:true,opacity:.78,
+ depthWrite:false,sizeAttenuation:true,blending:THREE.AdditiveBlending
+});
+const snowSpray=new THREE.Points(sprayGeometry,sprayMaterial);
+snowSpray.frustumCulled=false;
+scene.add(snowSpray);
+let sprayCursor=0,sprayClock=0;
+function emitSnowSpray(position,sideways,backward){
+ const i=sprayCursor++%sprayCount;
+ sprayPositions[i*3]=position.x;
+ sprayPositions[i*3+1]=position.y;
+ sprayPositions[i*3+2]=position.z;
+ sprayLife[i]=.38+rand()*.28;
+ sprayVelocity[i].set(
+  sideways*(1.5+rand()*3)+backward.x*(1+rand()*2),
+  1.2+rand()*3.4,
+  backward.z*(1+rand()*2)+(rand()-.5)*1.5
+ );
+}
 const menu=document.querySelector('#main-menu');
 document.body.classList.add('menu-open');
 document.querySelector('#play-button').addEventListener('click',()=>{
@@ -504,11 +533,40 @@ function frame(){
  skiGroup.rotation.y=0;
  const slopeZ=(terrain(rider.position.x,rider.position.z+1)-terrain(rider.position.x,rider.position.z-1))*.5;
  rider.rotation.x=THREE.MathUtils.clamp(-slopeZ*.12,-.28,.28)+Math.sin(clock.elapsedTime*10)*Math.min(state.speed/36,.12);
+ // Lean into the turn and articulate the board/skis with the carve.
+ const carve=state.turn*Math.min(state.speed/28,1);
+ fallbackRider.rotation.z=THREE.MathUtils.damp(fallbackRider.rotation.z,-carve*.22,8,dt);
+ board.rotation.z=THREE.MathUtils.damp(board.rotation.z,-carve*.08,8,dt);
+ skiGroup.rotation.z=THREE.MathUtils.damp(skiGroup.rotation.z,-carve*.045,8,dt);
+ // Emit a short, wind-dispersing plume from the downhill edge while carving.
+ sprayClock+=dt;
+ if(state.speed>7&&state.air===0&&Math.abs(state.turn)>.12&&sprayClock>.018){
+  sprayClock=0;
+  const side=new THREE.Vector3(Math.cos(state.heading),0,Math.sin(state.heading));
+  const rear=new THREE.Vector3(-forwardX,0,-forwardZ);
+  const plume=rider.position.clone().addScaledVector(rear,1.05).addScaledVector(side,state.turn*.55);
+  plume.y=ground+.22;
+  emitSnowSpray(plume,state.turn*2.4,rear);
+  emitSnowSpray(plume.clone().add(new THREE.Vector3(0,.08,0)),state.turn*1.8,rear);
+ }
+ for(let i=0;i<sprayCount;i++){
+  if(sprayLife[i]<=0)continue;
+  sprayLife[i]-=dt;
+  const v=sprayVelocity[i];
+  sprayPositions[i*3]+=v.x*dt;
+  sprayPositions[i*3+1]+=v.y*dt;
+  sprayPositions[i*3+2]+=v.z*dt;
+  v.y-=7.5*dt;v.x*=Math.max(0,1-dt*1.3);v.z*=Math.max(0,1-dt*1.3);
+  if(sprayLife[i]<=0)sprayPositions[i*3+1]=-1000;
+ }
+ sprayGeometry.attributes.position.needsUpdate=true;
  const camOffset=new THREE.Vector3(Math.sin(state.heading)*10,7+state.speed*.07,Math.cos(state.heading)*15);
  target.copy(rider.position).add(new THREE.Vector3(0,1.2,0));
  follow.copy(rider.position).add(camOffset);
  camera.position.lerp(follow,1-Math.pow(.001,dt));
  camera.lookAt(target);
+ camera.fov=THREE.MathUtils.damp(camera.fov,62+Math.min(state.speed,42)*.20,2.8,dt);
+ camera.updateProjectionMatrix();
  document.querySelector('#speed').textContent=Math.round(state.speed*3.6);
  document.querySelector('#elevation').textContent=Math.round(ground)+' m';
  renderer.render(scene,camera);
