@@ -41,7 +41,11 @@ jobs:
                 raise ValueError(f"Unsafe external dependency path: {uri}")
               destination = folder / pathlib.PurePosixPath(parsed.path)
               destination.parent.mkdir(parents=True, exist_ok=True)
-              dependency_url = urllib.parse.urljoin(model_url, uri)
+              if uri.startswith("textures/"):
+                asset_name = "pine_sapling_small" if name == "pine" else "boulder_01"
+                dependency_url = "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/" + asset_name + "/" + pathlib.Path(uri).name
+              else:
+                dependency_url = urllib.parse.urljoin(model_url, uri)
               with urllib.request.urlopen(dependency_url, timeout=60) as response:
                 data = response.read()
               if not data:
