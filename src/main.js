@@ -250,8 +250,10 @@ lodge(-65,95,1.15);lodge(-82,112,.65);lodge(-48,111,.7);
 
 // Rider group, deliberately modular for later replacement with an authored rigged model
 const rider=new THREE.Group();
-const board=new THREE.Mesh(new THREE.BoxGeometry(1.0,.12,3.2),orangeMat);board.position.y=.12;board.castShadow=true;rider.add(board);
-const skiGroup=new THREE.Group();rider.add(skiGroup);
+const fallbackRider=new THREE.Group();rider.add(fallbackRider);
+const riderModels={snowboard:null,skier:null};
+const board=new THREE.Mesh(new THREE.BoxGeometry(1.0,.12,3.2),orangeMat);board.position.y=.12;board.castShadow=true;fallbackRider.add(board);
+const skiGroup=new THREE.Group();fallbackRider.add(skiGroup);
 for(const side of [-1,1]){
  const ski=new THREE.Mesh(new THREE.BoxGeometry(.18,.10,3.45),orangeMat);
  ski.position.set(side*.34,.13,0);ski.castShadow=true;skiGroup.add(ski);
@@ -261,21 +263,56 @@ for(const side of [-1,1]){
  pole.position.set(side*.72,1.0,.2);pole.rotation.z=side*.18;skiGroup.add(pole);
 }
 skiGroup.visible=false;
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,5,10),jacketMat);torso.position.y=1.65;torso.castShadow=true;rider.add(torso);
-const hips=new THREE.Mesh(new THREE.BoxGeometry(.72,.42,.5),pantsMat);hips.position.set(0,1.05,0);rider.add(hips);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),helmetMat);head.position.set(0,2.55,-.05);head.castShadow=true;rider.add(head);
-const visor=new THREE.Mesh(new THREE.BoxGeometry(.53,.13,.12),blackMat);visor.position.set(0,2.58,.28);rider.add(visor);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,5,10),jacketMat);torso.position.y=1.65;torso.castShadow=true;fallbackRider.add(torso);
+const hips=new THREE.Mesh(new THREE.BoxGeometry(.72,.42,.5),pantsMat);hips.position.set(0,1.05,0);fallbackRider.add(hips);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),helmetMat);head.position.set(0,2.55,-.05);head.castShadow=true;fallbackRider.add(head);
+const visor=new THREE.Mesh(new THREE.BoxGeometry(.53,.13,.12),blackMat);visor.position.set(0,2.58,.28);fallbackRider.add(visor);
 for(const side of [-1,1]){
- const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.75,4,8),pantsMat);leg.position.set(side*.24,.62,.08);leg.rotation.x=.25;rider.add(leg);
- const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.72,4,8),jacketMat);arm.position.set(side*.52,1.72,.02);arm.rotation.z=side*.7;arm.rotation.x=.2;rider.add(arm);
+ const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.75,4,8),pantsMat);leg.position.set(side*.24,.62,.08);leg.rotation.x=.25;fallbackRider.add(leg);
+ const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.72,4,8),jacketMat);arm.position.set(side*.52,1.72,.02);arm.rotation.z=side*.7;arm.rotation.x=.2;fallbackRider.add(arm);
 }
 rider.position.set(18,terrain(18,-195)+.2,-195);rider.rotation.y=Math.PI;scene.add(rider);
+
+// Realistic CC0 rider models. The original procedural rider remains as a
+// reliable fallback if either remote GLB cannot be fetched.
+function loadRiderModel(kind,url){
+ const loader=new GLTFLoader();
+ loader.load(url,gltf=>{
+  const model=gltf.scene;
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model);
+  const height=Math.max(.001,bounds.max.y-bounds.min.y);
+  const scale=2.12/height;
+  model.scale.setScalar(scale);
+  model.position.set(
+   -(bounds.min.x+bounds.max.x)*.5*scale,
+   -bounds.min.y*scale,
+   -(bounds.min.z+bounds.max.z)*.5*scale
+  );
+  model.rotation.y=Math.PI;
+  model.traverse(node=>{
+   if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}
+  });
+  rider.add(model);
+  riderModels[kind]=model;
+  model.visible=state.mode===(kind==='snowboard'?'SNOWBOARD':'SKI');
+  fallbackRider.visible=!riderModels[state.mode==='SNOWBOARD'?'snowboard':'skier'];
+  console.info('SUMMIT loaded CC0 rider model:',kind);
+ },undefined,error=>{
+  console.warn('SUMMIT rider model failed; procedural rider remains active:',kind,error);
+ });
+}
+loadRiderModel('snowboard','https://mint.gg/free-3d-models/download/snowboarder-character.glb');
+loadRiderModel('skier','https://mint.gg/free-3d-models/download/skier-character.glb');
 
 const state={speed:0,heading:Math.PI,mode:'SNOWBOARD',air:0,turn:0,wasJump:false};
 const keys=new Set();
 function setMode(){
  state.mode=state.mode==='SNOWBOARD'?'SKI':'SNOWBOARD';
  board.visible=state.mode==='SNOWBOARD';skiGroup.visible=state.mode==='SKI';
+ if(riderModels.snowboard)riderModels.snowboard.visible=state.mode==='SNOWBOARD';
+ if(riderModels.skier)riderModels.skier.visible=state.mode==='SKI';
+ fallbackRider.visible=!riderModels[state.mode==='SNOWBOARD'?'snowboard':'skier'];
  document.querySelector('#mode').textContent=state.mode;
 }
 function resetRide(){rider.position.set(18,terrain(18,-195)+.2,-195);state.speed=0;state.heading=Math.PI;state.air=0;}
