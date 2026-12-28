@@ -1,1 +1,1 @@
-Run browser validation after HUD screenshot test correction.
+Retest snow collision syntax correction and full ride controls.
