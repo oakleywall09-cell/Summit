@@ -463,6 +463,7 @@ const clock=new THREE.Clock();
 // during play, keeping the carving trail inexpensive for browser GPUs.
 const sprayCount=320;
 const sprayPositions=new Float32Array(sprayCount*3);
+for(let i=0;i<sprayCount;i++)sprayPositions[i*3+1]=-1000;
 const sprayLife=new Float32Array(sprayCount);
 const sprayVelocity=Array.from({length:sprayCount},()=>new THREE.Vector3());
 const sprayGeometry=new THREE.BufferGeometry();
@@ -475,16 +476,16 @@ const snowSpray=new THREE.Points(sprayGeometry,sprayMaterial);
 snowSpray.frustumCulled=false;
 scene.add(snowSpray);
 let sprayCursor=0,sprayClock=0;
-function emitSnowSpray(position,sideways,backward){
+function emitSnowSpray(position,side,sideways,backward){
  const i=sprayCursor++%sprayCount;
  sprayPositions[i*3]=position.x;
  sprayPositions[i*3+1]=position.y;
  sprayPositions[i*3+2]=position.z;
  sprayLife[i]=.38+rand()*.28;
  sprayVelocity[i].set(
-  sideways*(1.5+rand()*3)+backward.x*(1+rand()*2),
+  side.x*sideways*(1.5+rand()*3)+backward.x*(1+rand()*2),
   1.2+rand()*3.4,
-  backward.z*(1+rand()*2)+(rand()-.5)*1.5
+  side.z*sideways*(1.5+rand()*3)+backward.z*(1+rand()*2)+(rand()-.5)*1.5
  );
 }
 const menu=document.querySelector('#main-menu');
@@ -546,8 +547,8 @@ function frame(){
   const rear=new THREE.Vector3(-forwardX,0,-forwardZ);
   const plume=rider.position.clone().addScaledVector(rear,1.05).addScaledVector(side,state.turn*.55);
   plume.y=ground+.22;
-  emitSnowSpray(plume,state.turn*2.4,rear);
-  emitSnowSpray(plume.clone().add(new THREE.Vector3(0,.08,0)),state.turn*1.8,rear);
+  emitSnowSpray(plume,side,state.turn>0?1:-1,rear);
+  emitSnowSpray(plume.clone().add(new THREE.Vector3(0,.08,0)),side,state.turn>0?-.7:.7,rear);
  }
  for(let i=0;i<sprayCount;i++){
   if(sprayLife[i]<=0)continue;
