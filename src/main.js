@@ -3,7 +3,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/
 
 const canvas = document.querySelector('#game');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -13,18 +13,18 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xb9d5e8);
-scene.fog = new THREE.FogExp2(0xb9d5e8, 0.0018);
+scene.background = new THREE.Color(0xb8cddd);
+scene.fog = new THREE.FogExp2(0xb8cddd, 0.00135);
 
 // Procedural alpine sky reflection environment for snow, glass and equipment.
 const envCanvas=document.createElement('canvas');
 envCanvas.width=1024;envCanvas.height=512;
 const envCtx=envCanvas.getContext('2d');
 const skyGradient=envCtx.createLinearGradient(0,0,0,512);
-skyGradient.addColorStop(0,'#426b91');
-skyGradient.addColorStop(.42,'#9dc5df');
-skyGradient.addColorStop(.68,'#e4edf1');
-skyGradient.addColorStop(1,'#718895');
+skyGradient.addColorStop(0,'#315776');
+skyGradient.addColorStop(.34,'#7fa8c4');
+skyGradient.addColorStop(.67,'#d5e3e9');
+skyGradient.addColorStop(1,'#9aaeb7');
 envCtx.fillStyle=skyGradient;envCtx.fillRect(0,0,1024,512);
 const sunGlow=envCtx.createRadialGradient(735,112,5,735,112,145);
 sunGlow.addColorStop(0,'rgba(255,250,226,1)');
@@ -32,11 +32,11 @@ sunGlow.addColorStop(.10,'rgba(255,245,215,.82)');
 sunGlow.addColorStop(.38,'rgba(255,245,220,.18)');
 sunGlow.addColorStop(1,'rgba(255,245,220,0)');
 envCtx.fillStyle=sunGlow;envCtx.fillRect(570,0,330,270);
-envCtx.fillStyle='rgba(255,255,255,.22)';
-for(let i=0;i<7;i++){
- const y=185+i*27;
- envCtx.beginPath();envCtx.ellipse((i*181+95)%1024,y,180+(i%3)*65,7+(i%2)*4,0,0,Math.PI*2);envCtx.fill();
-}
+const haze=envCtx.createLinearGradient(0,210,0,390);
+haze.addColorStop(0,'rgba(255,255,255,0)');
+haze.addColorStop(.55,'rgba(255,255,255,.12)');
+haze.addColorStop(1,'rgba(255,255,255,0)');
+envCtx.fillStyle=haze;envCtx.fillRect(0,190,1024,220);
 const alpineEnv=new THREE.CanvasTexture(envCanvas);
 alpineEnv.mapping=THREE.EquirectangularReflectionMapping;
 alpineEnv.colorSpace=THREE.SRGBColorSpace;
@@ -48,9 +48,9 @@ scene.backgroundIntensity=.82;
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1800 );
 camera.position.set(0, 16, 28);
 
-const hemi = new THREE.HemisphereLight(0xd9edff, 0x59636b, 1.55);
+const hemi = new THREE.HemisphereLight(0xdceafa, 0x53616a, 1.25);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffe9c4, 3.6);
+const sun = new THREE.DirectionalLight(0xffedcf, 3.15);
 sun.position.set(-180, 260, 120);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
@@ -66,7 +66,7 @@ scene.add(sun.target);
 scene.add(sun);
 
 const mat = (color, roughness=1, metalness=0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-const snowMat = new THREE.MeshPhysicalMaterial({ color: 0xeaf2f5, roughness: 0.58, metalness: 0, clearcoat: 0.28, clearcoatRoughness: 0.32, envMapIntensity: 1.12 });
+const snowMat = new THREE.MeshPhysicalMaterial({ color: 0xe5edf1, roughness: 0.82, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.62, envMapIntensity: 0.9 });
 const iceMat = mat(0xb8d2df, 0.36, 0.08);
 const rockMat = mat(0x59646a);
 const darkRock = mat(0x39454c);
@@ -99,32 +99,37 @@ const valueNoise = (x,z,scale) => {
 };
 const terrain = (x,z) => {
   // Main summit and the broken ridgeline descending toward the resort.
-  const crown=91*gauss(x,z,18,-210,105,142,.82);
-  const westPeak=67*gauss(x,z,-118,-138,78,112,.88);
-  const eastPeak=76*gauss(x,z,142,-165,88,128,.84);
-  const farPeak=54*gauss(x,z,-8,-345,118,95,.9);
-  const southShoulder=32*gauss(x,z,28,-42,190,155,1);
+  const crown=98*gauss(x,z,18,-210,94,128,1.12);
+  const westPeak=73*gauss(x,z,-118,-138,70,102,1.08);
+  const eastPeak=82*gauss(x,z,142,-165,78,116,1.10);
+  const farPeak=61*gauss(x,z,-8,-345,108,88,1.08);
+  const southShoulder=27*gauss(x,z,28,-42,180,145,1.12);
   // A narrow, elevated spine links the high peaks.
-  const spineDistance=Math.abs(x-(.47*(z+205)+18));
-  const spine=22*Math.exp(-(spineDistance*spineDistance)/1250)*
+  const ridgeAxis=x-(.47*(z+205)+18);
+  const ridgeWarp=valueNoise(x+31,z-17,58)*13+valueNoise(x-9,z+23,27)*5;
+  const spineDistance=Math.abs(ridgeAxis+ridgeWarp);
+  const spine=28*Math.exp(-(spineDistance*spineDistance)/720)*
     Math.exp(-Math.pow((z+205)/205,4));
   // Broad glacial bowls and drainage cuts shape the skiable faces.
-  const westBowl=-15*gauss(x,z,-72,-92,66,72,.9);
-  const eastBowl=-18*gauss(x,z,91,-95,74,86,.9);
-  const centralGully=-8*gauss(x,z,8,-162,22,115,.9);
+  const westBowl=-18*gauss(x,z,-72,-92,62,68,1.05);
+  const eastBowl=-21*gauss(x,z,91,-95,68,80,1.05);
+  const centralGully=-11*gauss(x,z,8,-162,17,115,1.0);
   // Multi-octave ridged noise creates fractured rock and wind-carved snow.
-  const n1=valueNoise(x+valueNoise(x,z,95)*18,z,34);
-  const n2=valueNoise(x,z,13);
-  const n3=valueNoise(x,z,5.5);
-  const ridged=(1-Math.abs(n1))**2*5.5+(1-Math.abs(n2))**2*2.2;
-  const rough=n1*3.1+n2*1.7+n3*.48+ridged;
+  const warpX=valueNoise(x,z,92)*21+valueNoise(x+41,z-18,38)*7;
+  const warpZ=valueNoise(x-27,z+13,84)*18;
+  const n1=valueNoise(x+warpX,z+warpZ,48);
+  const n2=valueNoise(x+warpX*.55,z+warpZ*.55,19);
+  const n3=valueNoise(x,z,7.5);
+  const ridge1=(1-Math.abs(n1))**2;
+  const ridge2=(1-Math.abs(n2))**2;
+  const rough=n1*2.4+n2*1.2+n3*.62+ridge1*7.2+ridge2*3.0;
   const edge=THREE.MathUtils.smoothstep(310-Math.max(Math.abs(x),Math.abs(z)),0,75);
   const massif=crown+westPeak+eastPeak+farPeak+southShoulder+spine+
     westBowl+eastBowl+centralGully;
   return Math.max(1.5,2.2+massif*edge+rough*edge);
 };
 
-const size = 620, seg = 260;
+const size = 620, seg = 320;
 const positions = [], colors = [], uvs = [], indices = [];
 const color = new THREE.Color();
 for (let iz=0; iz<=seg; iz++) {
@@ -155,10 +160,10 @@ const terrainColors = terrainGeo.attributes.color;
 const terrainNormals = terrainGeo.attributes.normal;
 for (let i=0; i<terrainColors.count; i++) {
   const steepness = 1 - Math.max(0, terrainNormals.getY(i));
-  const rock = THREE.MathUtils.smoothstep(steepness, 0.30, 0.72);
+  const rock = THREE.MathUtils.smoothstep(steepness, 0.24, 0.61);
   const altitude = THREE.MathUtils.smoothstep(terrainGeo.attributes.position.getY(i), 10, 78);
-  const snow = new THREE.Color(0xe8f0f2);
-  const stone = new THREE.Color(0x68747a).lerp(new THREE.Color(0x929b9e), altitude*.35);
+  const snow = new THREE.Color(0xe4edf1);
+  const stone = new THREE.Color(0x59666d).lerp(new THREE.Color(0x879397), altitude*.42);
   snow.lerp(stone, rock*.88);
   terrainColors.setXYZ(i, snow.r, snow.g, snow.b);
 }
@@ -183,7 +188,7 @@ snowTexture.wrapS = snowTexture.wrapT = THREE.RepeatWrapping;
 snowTexture.repeat.set(1,1);
 snowTexture.colorSpace = THREE.SRGBColorSpace;
 snowTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(),8);
-const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshPhysicalMaterial({map:snowTexture,vertexColors:true,roughness:0.78,roughnessMap:snowTexture,bumpMap:snowTexture,bumpScale:0.14,metalness:0,clearcoat:0.16,clearcoatRoughness:0.48,envMapIntensity:1.16}));
+const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshPhysicalMaterial({map:snowTexture,vertexColors:true,roughness:0.78,roughnessMap:snowTexture,bumpMap:snowTexture,bumpScale:0.22,metalness:0,clearcoat:0.10,clearcoatRoughness:0.62,envMapIntensity:0.94}));
 mountain.receiveShadow = true;
 scene.add(mountain);
 
