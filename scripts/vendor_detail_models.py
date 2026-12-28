@@ -49,17 +49,16 @@ def get_json(url):
 
 
 def score_asset(slug, info):
-    words = " ".join([slug, info.get("name", ""), info.get("category", ""),
-                      " ".join(info.get("tags", []))]).lower()
-    score = sum(weight for word, weight in KEYWORDS.items() if re.search(r"\b" + re.escape(word) + r"\b", words))
-    score += sum(weight for word, weight in BAD.items() if word in words)
-    if info.get("type") != 2:
+    label = (slug + " " + info.get("name", "")).lower()
+    if any(word in label for word in BAD_NAMES):
         return -100
-    if info.get("polycount", 0) > 250000:
-        score -= 8
-    if info.get("polycount", 0) > 750000:
-        score -= 20
-    return score
+    if not any(word in label for word in NATURE_NAMES):
+        return -100
+    words = " ".join([label, info.get("category", ""), " ".join(info.get("tags", []))]).lower()
+    if info.get("type") != 2 or info.get("polycount", 0) > 600000:
+        return -100
+    return sum(weight for word, weight in KEYWORDS.items()
+               if re.search(r"\\b" + re.escape(word) + r"\\b", words))
 
 
 def walk_files(node, trail=()):
