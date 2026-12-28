@@ -1,1 +1,1 @@
-Retest snow collision syntax correction and full ride controls.
+Run module syntax diagnostics and full gameplay checks.
