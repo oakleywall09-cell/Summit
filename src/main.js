@@ -7,6 +7,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = true;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
@@ -15,22 +16,52 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xb9d5e8);
 scene.fog = new THREE.FogExp2(0xb9d5e8, 0.0018);
 
+// Procedural alpine sky reflection environment for snow, glass and equipment.
+const envCanvas=document.createElement('canvas');
+envCanvas.width=1024;envCanvas.height=512;
+const envCtx=envCanvas.getContext('2d');
+const skyGradient=envCtx.createLinearGradient(0,0,0,512);
+skyGradient.addColorStop(0,'#426b91');
+skyGradient.addColorStop(.42,'#9dc5df');
+skyGradient.addColorStop(.68,'#e4edf1');
+skyGradient.addColorStop(1,'#718895');
+envCtx.fillStyle=skyGradient;envCtx.fillRect(0,0,1024,512);
+const sunGlow=envCtx.createRadialGradient(735,112,5,735,112,145);
+sunGlow.addColorStop(0,'rgba(255,250,226,1)');
+sunGlow.addColorStop(.10,'rgba(255,245,215,.82)');
+sunGlow.addColorStop(.38,'rgba(255,245,220,.18)');
+sunGlow.addColorStop(1,'rgba(255,245,220,0)');
+envCtx.fillStyle=sunGlow;envCtx.fillRect(570,0,330,270);
+envCtx.fillStyle='rgba(255,255,255,.22)';
+for(let i=0;i<7;i++){
+ const y=185+i*27;
+ envCtx.beginPath();envCtx.ellipse((i*181+95)%1024,y,180+(i%3)*65,7+(i%2)*4,0,0,Math.PI*2);envCtx.fill();
+}
+const alpineEnv=new THREE.CanvasTexture(envCanvas);
+alpineEnv.mapping=THREE.EquirectangularReflectionMapping;
+alpineEnv.colorSpace=THREE.SRGBColorSpace;
+scene.environment=alpineEnv;
+scene.environmentIntensity=.62;
+
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1800 );
 camera.position.set(0, 16, 28);
 
-const hemi = new THREE.HemisphereLight(0xd9edff, 0x5b6870, 2.0);
+const hemi = new THREE.HemisphereLight(0xd9edff, 0x59636b, 1.55);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff0d8, 3.0);
+const sun = new THREE.DirectionalLight(0xffe9c4, 3.6);
 sun.position.set(-180, 260, 120);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
-sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
-sun.shadow.bias = -0.00025;
+sun.shadow.mapSize.set(3072, 3072);
+sun.shadow.camera.left = -220; sun.shadow.camera.right = 220;
+sun.shadow.camera.top = 220; sun.shadow.camera.bottom = -220;
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 650;
+sun.shadow.bias = -0.00012;
+sun.shadow.normalBias = 0.035;
+sun.shadow.radius = 3;
 scene.add(sun);
 
 const mat = (color, roughness=1, metalness=0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-const snowMat = new THREE.MeshStandardMaterial({ color: 0xeaf2f5, roughness: 0.92 });
+const snowMat = new THREE.MeshPhysicalMaterial({ color: 0xeaf2f5, roughness: 0.72, metalness: 0, clearcoat: 0.18, clearcoatRoughness: 0.42, envMapIntensity: 0.85 });
 const iceMat = mat(0xb8d2df, 0.36, 0.08);
 const rockMat = mat(0x59646a);
 const darkRock = mat(0x39454c);
@@ -113,7 +144,7 @@ snowTexture.wrapS = snowTexture.wrapT = THREE.RepeatWrapping;
 snowTexture.repeat.set(1,1);
 snowTexture.colorSpace = THREE.SRGBColorSpace;
 snowTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(),8);
-const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({map:snowTexture,vertexColors:true,roughness:0.96}));
+const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshPhysicalMaterial({map:snowTexture,vertexColors:true,roughness:0.76,metalness:0,clearcoat:0.24,clearcoatRoughness:0.38,envMapIntensity:0.9}));
 mountain.receiveShadow = true;
 scene.add(mountain);
 
@@ -277,7 +308,7 @@ const state={speed:0,heading:Math.PI,mode:'SNOWBOARD',air:0,airVelocity:0,turn:0
 
 // Realistic CC0 rider models. The original procedural rider remains as a
 // reliable fallback if either remote GLB cannot be fetched.
-function loadRiderModel(kind,url){
+function loadRiderModel(kind,url,fallbackUrl=null){
  const loader=new GLTFLoader();
  loader.load(url,gltf=>{
   const model=gltf.scene;
@@ -301,11 +332,16 @@ function loadRiderModel(kind,url){
   fallbackRider.visible=!riderModels[state.mode==='SNOWBOARD'?'snowboard':'skier'];
   console.info('SUMMIT loaded CC0 rider model:',kind);
  },undefined,error=>{
-  console.warn('SUMMIT rider model failed; procedural rider remains active:',kind,error);
+  if(fallbackUrl){
+   console.warn('SUMMIT local rider asset unavailable; trying hosted copy:',kind,error);
+   loadRiderModel(kind,fallbackUrl,null);
+  }else{
+   console.warn('SUMMIT rider model failed; procedural rider remains active:',kind,error);
+  }
  });
 }
-loadRiderModel('snowboard','https://mint.gg/free-3d-models/download/snowboarder-character.glb');
-loadRiderModel('skier','https://mint.gg/free-3d-models/download/skier-character.glb');
+loadRiderModel('snowboard','./assets/models/snowboarder-character.glb','https://mint.gg/free-3d-models/download/snowboarder-character.glb');
+loadRiderModel('skier','./assets/models/skier-character.glb','https://mint.gg/free-3d-models/download/skier-character.glb');
 
 const keys=new Set();
 function setMode(){
