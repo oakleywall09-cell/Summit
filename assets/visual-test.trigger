@@ -1,1 +1,1 @@
-Run SUMMIT visual and gameplay checks with persisted screenshots.
+Run visual checks with locally bundled environment models and instanced scenery.
