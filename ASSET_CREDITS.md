@@ -1,6 +1,6 @@
 # SUMMIT — 3D asset credits
 
-SUMMIT uses the following 3D assets. The skier and snowboarder GLB files are being bundled into the repository by the GitHub Actions asset-vendor workflow; Poly Haven scenery models currently load from their asset CDN.
+SUMMIT uses the following 3D assets. The skier and snowboarder GLB files are bundled in the repository; Poly Haven scenery models currently load from their asset CDN.
 
 ## Pine Sapling Small
 - Original asset: Poly Haven, model by Rob Tuytel.
