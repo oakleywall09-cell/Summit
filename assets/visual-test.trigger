@@ -1,3 +1,4 @@
 Run visual checks with locally bundled environment models and instanced scenery.
 Visual test after alpine terrain rebuild: 2026-12-28T13:44:00-06:00
 Visual test after detailed scenery pass: 2026-12-28T13:48:00-06:00
+Test carve animation and snow spray: 2026-12-28T13:55:00-06:00
