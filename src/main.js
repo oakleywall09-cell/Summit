@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 
 const canvas = document.querySelector('#game');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -116,28 +117,12 @@ const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({map:s
 mountain.receiveShadow = true;
 scene.add(mountain);
 
-function addRock(x,z,s=1) {
-  const y=terrain(x,z);
-  const geo=new THREE.DodecahedronGeometry(s,1);
-  const mesh=new THREE.Mesh(geo,Math.random()>.5?rockMat:darkRock);
-  mesh.position.set(x,y+s*.28,z);
-  mesh.scale.set(1.35,.65,1);
-  mesh.rotation.set(Math.random()*.4,Math.random()*6,Math.random()*.3);
-  mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh);
-}
-function addTree(x,z,scale=1) {
-  const y=terrain(x,z);
-  if(y<8 || y>75) return;
-  const g=new THREE.Group(); g.position.set(x,y,z); g.scale.setScalar(scale);
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,2.4,7),trunkMat);
-  trunk.position.y=1.2; trunk.castShadow=true; g.add(trunk);
-  for(let i=0;i<4;i++){
-    const h=3.4-i*.45, r=1.65-i*.28;
-    const crown=new THREE.Mesh(new THREE.ConeGeometry(r,h,8,1),pineMats[((i+Math.floor(x+z))%3+3)%3]);
-    crown.position.y=2.1+i*.82; crown.castShadow=true; crown.receiveShadow=true; g.add(crown);
-  }
-  scene.add(g);
-}
+// Real CC0 environment assets. Model geometry/materials are shared by clones.
+const treePlacements = [];
+const rockPlacements = [];
+function addRock(x,z,s=1) { rockPlacements.push({x,z,s}); }
+function addTree(x,z,scale=1) { treePlacements.push({x,z,scale}); }
+
 let seed=9217;
 const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
 for(let i=0;i<1250;i++){
@@ -150,6 +135,62 @@ for(let i=0;i<170;i++){
   const x=(rand()-.5)*440,z=(rand()-.5)*420;
   if(terrain(x,z)>15) addRock(x,z,.7+rand()*2.2);
 }
+
+// Low-detail fallback is used only if a remote CC0 model cannot be loaded.
+function addFallbackTree(x,z,scale=1) {
+  const y=terrain(x,z), g=new THREE.Group();
+  g.position.set(x,y,z);g.scale.setScalar(scale);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,2.4,7),trunkMat);
+  trunk.position.y=1.2;g.add(trunk);
+  for(let i=0;i<4;i++){
+    const crown=new THREE.Mesh(new THREE.ConeGeometry(1.65-i*.28,3.4-i*.45,8),pineMats[i%3]);
+    crown.position.y=2.1+i*.82;g.add(crown);
+  }
+  scene.add(g);
+}
+function addFallbackRock(x,z,s=1) {
+  const mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(s,1),rockMat);
+  mesh.position.set(x,terrain(x,z)+s*.28,z);mesh.scale.set(1.35,.65,1);
+  mesh.rotation.y=rand()*6;scene.add(mesh);
+}
+function addModelClones(url, placements, targetHeight, limit, onFallback) {
+  const loader=new GLTFLoader();
+  loader.load(url, gltf=>{
+    const source=gltf.scene;
+    source.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(source);
+    const height=Math.max(.001,bounds.max.y-bounds.min.y);
+    const scaleBase=targetHeight/height;
+    const count=Math.min(limit,placements.length);
+    for(let i=0;i<count;i++){
+      const p=placements[i], instance=source.clone(true);
+      const scale=scaleBase*(p.scale||1);
+      instance.scale.setScalar(scale);
+      instance.position.set(
+        p.x-(bounds.min.x+bounds.max.x)*.5*scale,
+        terrain(p.x,p.z)-bounds.min.y*scale,
+        p.z-(bounds.min.z+bounds.max.z)*.5*scale
+      );
+      instance.rotation.y=rand()*Math.PI*2;
+      instance.traverse(node=>{
+        if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}
+      });
+      scene.add(instance);
+    }
+    console.info(`SUMMIT loaded ${count} CC0 models:`,url);
+  },undefined,error=>{
+    console.warn('SUMMIT model load failed; using fallback geometry:',url,error);
+    placements.forEach(p=>onFallback(p.x,p.z,p.scale||p.s||1));
+  });
+}
+addModelClones(
+  'https://cdn.codexve.cn/polyhaven-pine-sapling-small/model/pine_sapling_small_1k.gltf',
+  treePlacements, 9.5, 190, addFallbackTree
+);
+addModelClones(
+  'https://cdn.codexve.cn/boulder-01/model/boulder_01_1k.gltf',
+  rockPlacements, 3.2, 95, addFallbackRock
+);
 
 // Distant alpine peaks
 for(let i=0;i<18;i++){
