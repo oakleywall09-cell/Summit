@@ -22,11 +22,26 @@
     },
     {
       "name": "HUD visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C switches discipline",
       "pass": false,
+      "detail": "Mode: SNOWBOARD"
+    },
+    {
+      "name": "W accelerates rider",
+      "pass": false,
+      "detail": "Speed: 0 km/h"
+    },
+    {
+      "name": "R reset key received",
+      "pass": true,
       "detail": ""
     }
   ],
   "errors": [
-    "TEST: page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:25:16"
+    "PAGE: Invalid or unexpected token"
   ]
 }
