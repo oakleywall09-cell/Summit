@@ -632,7 +632,8 @@ function updateTracks(dt){
 const flakeCount=1900;
 const flakePositions=new Float32Array(flakeCount*3);
 const flakeVelocity=new Float32Array(flakeCount*3);
-const flakeStuck=new Uint8Array(flakeCount);\nconst flakeSettleAge=new Float32Array(flakeCount);
+const flakeStuck=new Uint8Array(flakeCount);
+const flakeSettleAge=new Float32Array(flakeCount);
 const flakeGeometry=new THREE.BufferGeometry();
 for(let i=0;i<flakeCount;i++){
   flakePositions[i*3]=(rand()-.5)*100;
@@ -684,7 +685,11 @@ function updateSnowfall(dt,windTime){
   const windZ=.32+Math.cos(windTime*.14)*.55;
   const origin=rider.position;
   for(let i=0;i<flakeCount;i++){
-    if(flakeStuck[i]){\n      flakeSettleAge[i]+=dt;\n      if(flakeSettleAge[i]>18)respawnFlake(i,origin);\n      continue;\n    }
+    if(flakeStuck[i]){
+      flakeSettleAge[i]+=dt;
+      if(flakeSettleAge[i]>18)respawnFlake(i,origin);
+      continue;
+    }
     const j=i*3;
     flakeVelocity[j]=THREE.MathUtils.damp(flakeVelocity[j],windX+Math.sin(windTime*1.8+i*.07)*.35,1.1,dt);
     flakeVelocity[j+2]=THREE.MathUtils.damp(flakeVelocity[j+2],windZ+Math.cos(windTime*1.4+i*.05)*.28,1.1,dt);
@@ -774,7 +779,8 @@ function frame(){
  rider.position.x+=dx;rider.position.z+=dz;
  rider.position.x=THREE.MathUtils.clamp(rider.position.x,-280,280);
  rider.position.z=THREE.MathUtils.clamp(rider.position.z,-280,280);
- const previousAir=state.air;\n const ground=terrain(rider.position.x,rider.position.z);
+ const previousAir=state.air;
+ const ground=terrain(rider.position.x,rider.position.z);
  const jump=keys.has('Space');
  if(jump&&!state.wasJump&&state.air===0)state.airVelocity=8.2;
  state.wasJump=jump;
