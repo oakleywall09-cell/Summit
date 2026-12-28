@@ -9,3 +9,5 @@ Conifer forest model variety pass, 2026-12-28.
 Mobile controls and revised alpine presentation validation, 2026-12-28.
 
 Alpine lodge and touch-control presentation validation, 2026-12-28.
+
+Parallel local model streaming validation, 2026-12-28.
