@@ -378,7 +378,7 @@ addInstancedRocks(rockPlacements,32);
 
  
 // Hundreds of low-cost alpine micro-details break up repeated terrain surfaces.
-// Ten families x ten geometry variants = 100 distinct procedural prop meshes.
+// Twenty-one families x ten geometry variants = 210 distinct procedural prop meshes.
 function buildAlpineMicroDetails(){
  const families=[
   {kind:'log',mat:new THREE.MeshStandardMaterial({color:0x51483d,roughness:.98}),count:90},
@@ -395,7 +395,13 @@ function buildAlpineMicroDetails(){
   {kind:'pine-cone',mat:new THREE.MeshStandardMaterial({color:0x594333,roughness:1}),count:95},
   {kind:'lichen-rock',mat:new THREE.MeshStandardMaterial({color:0x777b61,roughness:1}),count:125},
   {kind:'ice-shard',mat:new THREE.MeshPhysicalMaterial({color:0x9fc8d8,roughness:.2,transmission:.12,clearcoat:.7}),count:90},
-  {kind:'twig-cluster',mat:new THREE.MeshStandardMaterial({color:0x51483d,roughness:1}),count:130}
+  {kind:'twig-cluster',mat:new THREE.MeshStandardMaterial({color:0x51483d,roughness:1}),count:130},
+  {kind:'snow-ripple',mat:new THREE.MeshPhysicalMaterial({color:0xe7f0f3,roughness:.72,clearcoat:.12}),count:130},
+  {kind:'meltwater',mat:new THREE.MeshPhysicalMaterial({color:0x789eaf,roughness:.18,metalness:.04,transmission:.18,clearcoat:.8}),count:70},
+  {kind:'frosted-rock',mat:new THREE.MeshStandardMaterial({color:0x899397,roughness:.92}),count:105},
+  {kind:'pine-needle-cluster',mat:new THREE.MeshStandardMaterial({color:0x39483d,roughness:1}),count:110},
+  {kind:'ice-crust',mat:new THREE.MeshPhysicalMaterial({color:0xc4dce5,roughness:.3,metalness:.02,clearcoat:.7}),count:100},
+  {kind:'snow-buried-log',mat:new THREE.MeshStandardMaterial({color:0x5b5144,roughness:1}),count:75}
  ];
  const variantsPerFamily=10;
  const dummy=new THREE.Object3D();
@@ -415,6 +421,9 @@ function buildAlpineMicroDetails(){
    else if(family.kind==='pine-cone')geometry=new THREE.ConeGeometry(.105+v*.008,.28+v*.018,6+(v%3));
    else if(family.kind==='ice-shard')geometry=new THREE.ConeGeometry(.09+v*.009,.42+v*.045,5+(v%3));
    else if(family.kind==='twig-cluster')geometry=new THREE.CylinderGeometry(.012*variation,.032*variation,.8+v*.07,4);
+   else if(family.kind==='snow-buried-log')geometry=new THREE.CylinderGeometry(.055*variation,.085*variation,1.05+v*.11,5);
+   else if(family.kind==='frosted-rock')geometry=new THREE.DodecahedronGeometry(.34+v*.045,v%2);
+   else if(family.kind==='pine-needle-cluster')geometry=new THREE.ConeGeometry(.07+v*.008,.26+v*.025,5+(v%3));
    else geometry=new THREE.SphereGeometry(.55+v*.045,9+(v%3),5);
    geometry.computeVertexNormals();
    const mesh=new THREE.InstancedMesh(geometry,family.mat,variantCount);
@@ -427,12 +436,12 @@ function buildAlpineMicroDetails(){
     if(y<4||y>68||runCorridor)continue;
     const hash=(v*13+placed*7+families.indexOf(family)*3)%variantsPerFamily;
     if(hash!==v)continue;
-    const flatPatch=['dirty-snow','packed-snow','blue-ice','snow-crust','lichen-rock'].includes(family.kind);
+    const flatPatch=['dirty-snow','packed-snow','blue-ice','snow-crust','lichen-rock','snow-ripple','meltwater','ice-crust'].includes(family.kind);
     const size=flatPatch?.45+rand()*1.1:.55+rand()*1.3;
     dummy.position.set(x,y+(flatPatch?.025:.08),z);
     dummy.rotation.set((rand()-.5)*.24,rand()*Math.PI*2,0);
-    if(['log','dead-branch','exposed-root','pine-litter','twig-cluster'].includes(family.kind))dummy.rotation.z=Math.PI/2+(rand()-.5)*.24;
-    if(['frozen-grass','ice-shard'].includes(family.kind))dummy.rotation.set((rand()-.5)*.4,rand()*Math.PI*2,(rand()-.5)*.4);
+    if(['log','dead-branch','exposed-root','pine-litter','twig-cluster','snow-buried-log'].includes(family.kind))dummy.rotation.z=Math.PI/2+(rand()-.5)*.24;
+    if(['frozen-grass','ice-shard','pine-needle-cluster'].includes(family.kind))dummy.rotation.set((rand()-.5)*.4,rand()*Math.PI*2,(rand()-.5)*.4);
     if(flatPatch)dummy.scale.set(size,.045+rand()*.035,size*(.55+rand()*.4));
     else if(family.kind==='pine-cone')dummy.scale.set(.7+rand()*.6,.7+rand()*.7,.7+rand()*.6);
     else if(family.kind==='stone-chip')dummy.scale.set(size*(.7+rand()*.6),size*(.35+rand()*.35),size*(.65+rand()*.55));
@@ -447,6 +456,12 @@ function buildAlpineMicroDetails(){
     if(family.kind==='pine-cone'||family.kind==='twig-cluster')tempColor.setHSL(.075,.28,.25+rand()*.18);
     if(family.kind==='lichen-rock')tempColor.setHSL(.22,.14,.42+rand()*.16);
     if(family.kind==='ice-shard')tempColor.setHSL(.54,.3,.7+rand()*.15);
+    if(family.kind==='snow-ripple')tempColor.setHSL(.56,.12,.84+rand()*.1);
+    if(family.kind==='meltwater')tempColor.setHSL(.55,.24,.48+rand()*.14);
+    if(family.kind==='frosted-rock')tempColor.setHSL(.55,.08,.48+rand()*.18);
+    if(family.kind==='pine-needle-cluster')tempColor.setHSL(.27,.18,.25+rand()*.12);
+    if(family.kind==='ice-crust')tempColor.setHSL(.55,.2,.72+rand()*.12);
+    if(family.kind==='snow-buried-log')tempColor.setHSL(.09,.16,.3+rand()*.12);
     mesh.setColorAt(placed,tempColor);placed++;
    }
    mesh.count=placed;mesh.instanceMatrix.needsUpdate=true;
