@@ -6,3 +6,4 @@ Retest corrected carving snow particles: 2026-12-28T14:02:00-06:00
 
 Visual realism update test: 2026-12-28T20:13:58.571Z
 Shadow coverage retest: 2026-12-28T20:14:18.857Z
+Terrain snowdrift test 1798489529212
