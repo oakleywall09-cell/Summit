@@ -1,0 +1,213 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const canvas = document.querySelector('#game');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb9d5e8);
+scene.fog = new THREE.FogExp2(0xb9d5e8, 0.0018);
+
+const camera = new THREE.PerspectiveCamera( sixty = 62, innerWidth / innerHeight, 0.1, 1800 );
+camera.position.set(0, 16, 28);
+
+const hemi = new THREE.HemisphereLight(0xd9edff, 0x5b6870, 2.0);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d8, 3.0);
+sun.position.set(-180, 260, 120);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
+sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
+sun.shadow.bias = -0.00025;
+scene.add(sun);
+
+const mat = (color, roughness=1, metalness=0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+const snowMat = new THREE.MeshStandardMaterial({ color: 0xeaf2f5, roughness: 0.92 });
+const iceMat = mat(0xb8d2df, 0.36, 0.08);
+const rockMat = mat(0x59646a);
+const darkRock = mat(0x39454c);
+const pineMats = [mat(0x17352f), mat(0x21483d), mat(0x2b5548)];
+const trunkMat = mat(0x51463b);
+const woodMat = mat(0x76533a);
+const roofMat = mat(0x34424a);
+const glassMat = new THREE.MeshStandardMaterial({color:0x9bc6d8, roughness:0.18, metalness:0.2});
+const orangeMat = mat(0xe46b25, 0.55);
+const jacketMat = mat(0xd83f2f, 0.75);
+const pantsMat = mat(0x202a35, 0.8);
+const blackMat = mat(0x111820, 0.65);
+const helmetMat = mat(0xf0f3f4, 0.35);
+
+const terrain = (x,z) => {
+  const ridge = 48 * Math.exp(-((x+28)**2/15000 + (z+95)**2/22000));
+  const summit = 88 * Math.exp(-((x-18)**2/10500 + (z+210)**2/18500));
+  const shoulder = 32 * Math.exp(-((x-125)**2/26000 + (z+145)**2/30000));
+  const valley = -8 * Math.exp(-((x+15)**2/11000 + (z-15)**2/9000));
+  const undulation = 2.0*Math.sin(x*0.025)*Math.cos(z*0.021) + 1.1*Math.sin(z*0.052+x*0.017);
+  return Math.max(1.5, 3 + ridge + summit + shoulder + valley + undulation);
+};
+
+const size = 620, seg = 180;
+const positions = [], colors = [], indices = [];
+const color = new THREE.Color();
+for (let iz=0; iz<=seg; iz++) {
+  const z = -size/2 + size*iz/seg;
+  for (let ix=0; ix<=seg; ix++) {
+    const x = -size/2 + size*ix/seg;
+    const y = terrain(x,z);
+    positions.push(x,y,z);
+    const shade = THREE.MathUtils.smoothstep(y, 8, 105);
+    color.setRGB(0.76+shade*0.12, 0.83+shade*0.11, 0.87+shade*0.10);
+    const variation = 0.985 + 0.015*Math.sin(x*0.17+z*0.11);
+    colors.push(color.r*variation,color.g*variation,color.b*variation);
+    if(ix<seg && iz<seg) {
+      const a=iz*(seg+1)+ix, b=a+1, c=a+seg+1, d=c+1;
+      indices.push(a,c,b,b,c,d);
+    }
+  }
+}
+const terrainGeo = new THREE.BufferGeometry();
+terrainGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+terrainGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+terrainGeo.setIndex(indices);
+terrainGeo.computeVertexNormals();
+const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.98}));
+mountain.receiveShadow = true;
+scene.add(mountain);
+
+function addRock(x,z,s=1) {
+  const y=terrain(x,z);
+  const geo=new THREE.DodecahedronGeometry(s,1);
+  const mesh=new THREE.Mesh(geo,Math.random()>.5?rockMat:darkRock);
+  mesh.position.set(x,y+s*.28,z);
+  mesh.scale.set(1.35,.65,1);
+  mesh.rotation.set(Math.random()*.4,Math.random()*6,Math.random()*.3);
+  mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh);
+}
+function addTree(x,z,scale=1) {
+  const y=terrain(x,z);
+  if(y<8 || y>75) return;
+  const g=new THREE.Group(); g.position.set(x,y,z); g.scale.setScalar(scale);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,2.4,7),trunkMat);
+  trunk.position.y=1.2; trunk.castShadow=true; g.add(trunk);
+  for(let i=0;i<4;i++){
+    const h=3.4-i*.45, r=1.65-i*.28;
+    const crown=new THREE.Mesh(new THREE.ConeGeometry(r,h,8,1),pineMats[(i+Math.floor(x+z))%3<0?0:(i+Math.floor(x+z))%3]);
+    crown.position.y=2.1+i*.82; crown.castShadow=true; crown.receiveShadow=true; g.add(crown);
+  }
+  scene.add(g);
+}
+let seed=9217;
+const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+for(let i=0;i<1250;i++){
+  const x=(rand()-.5)*520,z=(rand()-.5)*520;
+  const y=terrain(x,z);
+  const runCorridor=Math.abs(x-(z*.12+5))<13 && z<80;
+  if(y>9&&y<72&&!runCorridor) addTree(x,z,.72+rand()*.72);
+}
+for(let i=0;i<170;i++){
+  const x=(rand()-.5)*440,z=(rand()-.5)*420;
+  if(terrain(x,z)>15) addRock(x,z,.7+rand()*2.2);
+}
+
+// Distant alpine peaks
+for(let i=0;i<18;i++){
+  const a=i/18*Math.PI*2, d=470+rand()*80;
+  const x=Math.cos(a)*d,z=Math.sin(a)*d;
+  const h=100+rand()*100,r=75+rand()*50;
+  const peak=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),snowMat);
+  peak.position.set(x,h*.35-12,z); peak.rotation.y=rand()*2; peak.castShadow=true; scene.add(peak);
+}
+
+// Ski run markers and lift line
+const liftPoints=[new THREE.Vector3(-42,terrain(-42,80)+3,80),new THREE.Vector3(-20,terrain(-20,-70)+3,-70),new THREE.Vector3(12,terrain(12,-225)+3,-225)];
+const cableMat=new THREE.MeshStandardMaterial({color:0x303940,metalness:.7,roughness:.35});
+function cable(a,b){
+ const dir=new THREE.Vector3().subVectors(b,a), mid=a.clone().add(b).multiplyScalar(.5);
+ const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,dir.length(),8),cableMat);
+ mesh.position.copy(mid);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());scene.add(mesh);
+}
+cable(liftPoints[0],liftPoints[1]);cable(liftPoints[1],liftPoints[2]);
+for(const p of liftPoints){
+ const tower=new THREE.Group();tower.position.copy(p);
+ const legGeo=new THREE.CylinderGeometry(.22,.3,8,8);
+ for(const dx of [-2,2]){
+  const leg=new THREE.Mesh(legGeo,roofMat);leg.position.set(dx,3,0);leg.rotation.z=dx*.035;leg.castShadow=true;tower.add(leg);
+ }
+ const cross=new THREE.Mesh(new THREE.BoxGeometry(5,.35,.45),roofMat);cross.position.y=7;tower.add(cross);
+ const wheel=new THREE.Mesh(new THREE.TorusGeometry(.65,.12,8,16),cableMat);wheel.position.y=7.3;wheel.rotation.y=Math.PI/2;tower.add(wheel);
+ scene.add(tower);
+}
+
+// Small base lodge
+function lodge(x,z,s=1){
+ const g=new THREE.Group();g.position.set(x,terrain(x,z),z);g.scale.setScalar(s);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(13,5,9),woodMat);body.position.y=2.5;body.castShadow=true;body.receiveShadow=true;g.add(body);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(9,4,4),roofMat);roof.position.y=6.8;roof.rotation.y=Math.PI/4;roof.scale.set(1,.65,.8);roof.castShadow=true;g.add(roof);
+ for(const xx of [-3.8,0,3.8]){
+  const w=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.5,.12),glassMat);w.position.set(xx,3.1,4.56);g.add(w);
+ }
+ scene.add(g);
+}
+lodge(-65,95,1.15);lodge(-82,112,.65);lodge(-48,111,.7);
+
+// Rider group, deliberately modular for later replacement with an authored rigged model
+const rider=new THREE.Group();
+const board=new THREE.Mesh(new THREE.BoxGeometry(1.0,.12,3.2),orangeMat);board.position.y=.12;board.castShadow=true;rider.add(board);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,5,10),jacketMat);torso.position.y=1.65;torso.castShadow=true;rider.add(torso);
+const hips=new THREE.Mesh(new THREE.BoxGeometry(.72,.42,.5),pantsMat);hips.position.set(0,1.05,0);rider.add(hips);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),helmetMat);head.position.set(0,2.55,-.05);head.castShadow=true;rider.add(head);
+const visor=new THREE.Mesh(new THREE.BoxGeometry(.53,.13,.12),blackMat);visor.position.set(0,2.58,.28);rider.add(visor);
+for(const side of [-1,1]){
+ const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.75,4,8),pantsMat);leg.position.set(side*.24,.62,.08);leg.rotation.x=.25;rider.add(leg);
+ const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.72,4,8),jacketMat);arm.position.set(side*.52,1.72,.02);arm.rotation.z=side*.7;arm.rotation.x=.2;rider.add(arm);
+}
+rider.position.set(5,terrain(5,70)+.2,70);scene.add(rider);
+
+const state={speed:0,heading:0,mode:'SNOWBOARD',air:0,turn:0};
+const keys=new Set();
+addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='KeyC'){state.mode=state.mode==='SNOWBOARD'?'SKI':'SNOWBOARD';document.querySelector('#mode').textContent=state.mode;}if(e.code==='KeyR'){rider.position.set(5,terrain(5,70)+.2,70);state.speed=0;state.heading=0;}});
+addEventListener('keyup',e=>keys.delete(e.code));
+const clock=new THREE.Clock();
+const follow=new THREE.Vector3();
+const target=new THREE.Vector3();
+function frame(){
+ requestAnimationFrame(frame);
+ const dt=Math.min(clock.getDelta(),.035);
+ const accel=keys.has('KeyW')||keys.has('ArrowUp');
+ const brake=keys.has('KeyS')||keys.has('ArrowDown');
+ const left=keys.has('KeyA')||keys.has('ArrowLeft');
+ const right=keys.has('KeyD')||keys.has('ArrowRight');
+ state.speed=THREE.MathUtils.clamp(state.speed+(accel?22:0)-(brake?42:0)-state.speed*1.0,0,36);
+ state.turn=(right?1:0)-(left?1:0);
+ state.heading+=state.turn*dt*(.55+state.speed*.025);
+ const dx=Math.sin(state.heading)*state.speed*dt;
+ const dz=-Math.cos(state.heading)*state.speed*dt;
+ rider.position.x+=dx;rider.position.z+=dz;
+ rider.position.x=THREE.MathUtils.clamp(rider.position.x,-280,280);
+ rider.position.z=THREE.MathUtils.clamp(rider.position.z,-280,280);
+ const ground=terrain(rider.position.x,rider.position.z);
+ rider.position.y=ground+.2+state.air;
+ if(keys.has('Space')&&state.air===0)state.air=1.2;
+ if(state.air>0)state.air=Math.max(0,state.air-8*dt);
+ rider.rotation.y=state.heading;
+ rider.rotation.z=-state.turn*Math.min(state.speed/35,1)*.35;
+ rider.rotation.x=Math.sin(clock.elapsedTime*10)*Math.min(state.speed/36,.2);
+ board.rotation.y=state.mode==='SKI'?0:0;
+ const camOffset=new THREE.Vector3(Math.sin(state.heading)*10,7+state.speed*.07,Math.cos(state.heading)*15);
+ target.copy(rider.position).add(new THREE.Vector3(0,1.2,0));
+ follow.copy(rider.position).add(camOffset);
+ camera.position.lerp(follow,1-Math.pow(.001,dt));
+ camera.lookAt(target);
+ document.querySelector('#speed').textContent=Math.round(state.speed*3.6);
+ document.querySelector('#elevation').textContent=Math.round(ground)+' m';
+ renderer.render(scene,camera);
+}
+frame();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
