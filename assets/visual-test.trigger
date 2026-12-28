@@ -1,1 +1,1 @@
-Run final browser validation for optimized tracks and powder shading.
+Run browser validation after HUD screenshot test correction.
