@@ -2,8 +2,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 
 const canvas = document.querySelector('#game');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
+const isTouchDevice = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouchDevice, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouchDevice ? 1.25 : 1.8));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -53,7 +54,7 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffedcf, 3.15);
 sun.position.set(-180, 260, 120);
 sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.mapSize.set(isTouchDevice ? 2048 : 4096, isTouchDevice ? 2048 : 4096);
 sun.shadow.camera.left = -185; sun.shadow.camera.right = 185;
 sun.shadow.camera.top = 185; sun.shadow.camera.bottom = -185;
 sun.shadow.camera.near = 1; sun.shadow.camera.far = 650;
@@ -685,6 +686,16 @@ loadRiderModel('snowboard','./assets/models/snowboarder-character.glb','https://
 loadRiderModel('skier','./assets/models/skier-character.glb','https://mint.gg/free-3d-models/download/skier-character.glb');
 
 const keys=new Set();
+// Touch buttons feed the same input state as keyboard controls.
+const touchButtons=[...document.querySelectorAll('#touch-controls [data-key]')];
+for(const button of touchButtons){
+ const code=button.dataset.key;
+ const press=e=>{e.preventDefault();keys.add(code);button.classList.add('is-pressed');};
+ const release=e=>{e.preventDefault();keys.delete(code);button.classList.remove('is-pressed');};
+ button.addEventListener('pointerdown',press);
+ for(const eventName of ['pointerup','pointercancel','lostpointercapture','pointerleave'])button.addEventListener(eventName,release);
+}
+document.querySelector('#touch-switch').addEventListener('click',e=>{e.preventDefault();setMode();});
 function setMode(){
  state.mode=state.mode==='SNOWBOARD'?'SKI':'SNOWBOARD';
  board.visible=state.mode==='SNOWBOARD';skiGroup.visible=state.mode==='SKI';
