@@ -36,7 +36,7 @@ jobs:
       - name: Capture menu and gameplay
         run: |
           mkdir -p test-output
-          cat > /tmp/summit-visual-test.cjs <<'EOF'
+          cat > summit-visual-test.cjs <<'EOF'
           const { chromium } = require('playwright');
           (async () => {
             const browser = await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
@@ -58,7 +58,7 @@ jobs:
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           EOF
-          node /tmp/summit-visual-test.cjs
+          node summit-visual-test.cjs
       - name: Upload screenshots and report
         if: always()
         uses: actions/upload-artifact@v4
