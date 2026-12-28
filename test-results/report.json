@@ -14,37 +14,9 @@
       "name": "Canvas exists",
       "pass": true,
       "detail": ""
-    },
-    {
-      "name": "WebGL context",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "HUD visible",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "C switches discipline",
-      "pass": true,
-      "detail": "Mode: SKI"
-    },
-    {
-      "name": "W accelerates rider",
-      "pass": true,
-      "detail": "Speed: 64 km/h"
-    },
-    {
-      "name": "R reset key received",
-      "pass": true,
-      "detail": ""
     }
   ],
   "errors": [
-    "REQUEST: https://cdn.codexve.cn/boulder-01/model/boulder_01_1k.gltf net::ERR_NAME_NOT_RESOLVED",
-    "CONSOLE: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
-    "REQUEST: https://cdn.codexve.cn/polyhaven-pine-sapling-small/model/pine_sapling_small_1k.gltf net::ERR_NAME_NOT_RESOLVED",
-    "CONSOLE: Failed to load resource: net::ERR_NAME_NOT_RESOLVED"
+    "TEST: page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:19:16"
   ]
 }
