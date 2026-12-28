@@ -278,37 +278,41 @@ addModelClones(
 // Wind-shaped snow deposition around obstacles. These are actual raised,
  // asymmetric snow forms following the terrain, not flat white decals.
 function buildSnowDrifts(){
- const verts=[],normals=[],uv=[],indices=[];
+ const verts=[],uv=[],indices=[];
  const obstacles=[
-  ...treePlacements.map(p=>({x:p.x,z:p.z,r:1.0*(p.scale||1),h:.48*(p.scale||1)})),
-  ...rockPlacements.map(p=>({x:p.x,z:p.z,r:.95*(p.s||1),h:.34*(p.s||1)})),
-  ...bushPlacements.map(p=>({x:p.x,z:p.z,r:.85*p.scale,h:.38*p.scale}))
+  ...treePlacements.map(p=>({x:p.x,z:p.z,r:1.05*(p.scale||1),h:.5*(p.scale||1)})),
+  ...rockPlacements.map(p=>({x:p.x,z:p.z,r:1.0*(p.s||1),h:.36*(p.s||1)})),
+  ...bushPlacements.map(p=>({x:p.x,z:p.z,r:.9*p.scale,h:.4*p.scale}))
  ];
- const radial=10,rings=4;
+ const radial=12,rings=5;
+ // Prevailing wind moves loose powder toward the lee side; gusts are handled
+ // by the live particle system, while terrain deposits remain persistent.
+ const wind=new THREE.Vector2(.82,.57).normalize();
  for(const o of obstacles){
-  const angle=Math.atan2(o.z+195,o.x-18)+Math.PI*.35;
-  const windX=Math.cos(angle),windZ=Math.sin(angle);
   const base=verts.length/3;
-  for(let k=0;k<=rings;k++){
+  const centerY=terrain(o.x,o.z)+o.h*.10;
+  verts.push(o.x,centerY,o.z);uv.push(o.x/5,o.z/5);
+  for(let k=1;k<=rings;k++){
    const t=k/rings;
    for(let j=0;j<radial;j++){
-    const a=j/radial*Math.PI*2;
-    const ca=Math.cos(a),sa=Math.sin(a);
-    // Deep windward bank, a lower elongated lee-side tail.
-    const along=ca*windX+sa*windZ;
-    const across=-ca*windZ+sa*windX;
-    const tail=along<0?1.55:1.0;
-    const rx=o.r*(1.05+Math.max(0,along)*.34)*tail;
-    const rz=o.r*(.82+Math.max(0,along)*.12);
-    const x=o.x+ca*rx*t, z=o.z+sa*rz*t;
-    const mound=Math.pow(Math.max(0,1-t*t),1.65)*o.h;
-    const shoulder=Math.exp(-Math.pow((along-.15)/.42,2))*Math.max(0,across)*o.h*.23;
-    const y=terrain(x,z)+mound+shoulder;
-    verts.push(x,y,z);uv.push(x/5,z/5);
+    const a=j/radial*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+    const along=ca*wind.x+sa*wind.y;
+    const across=-ca*wind.y+sa*wind.x;
+    const leeStretch=along>0?1+along*.62:1;
+    const windwardBank=along<-.35?1+(-along-.35)*.24:1;
+    const rx=o.r*leeStretch*windwardBank;
+    const rz=o.r*(.88+Math.max(0,along)*.42);
+    const x=o.x+ca*rx*t,z=o.z+sa*rz*t;
+    const mound=o.h*Math.pow(Math.max(0,1-t*t),1.48);
+    const shoulder=o.h*.20*Math.exp(-Math.pow((along+.12)/.34,2))*Math.max(0,-along);
+    const ripple=1+.045*Math.sin(a*5+o.x*.17+o.z*.11);
+    const y=terrain(x,z)+(mound+shoulder)*ripple;
+    verts.push(x,y,z);uv.push(x/4.5,z/4.5);
    }
   }
-  for(let k=0;k<rings;k++)for(let j=0;j<radial;j++){
-   const a=base+k*radial+j,b=base+k*radial+(j+1)%radial;
+  for(let j=0;j<radial;j++)indices.push(base,base+1+j,base+1+(j+1)%radial);
+  for(let k=0;k<rings-1;k++)for(let j=0;j<radial;j++){
+   const a=base+1+k*radial+j,b=base+1+k*radial+(j+1)%radial;
    const c=a+radial,d=b+radial;
    indices.push(a,b,c,b,d,c);
   }
@@ -318,14 +322,13 @@ function buildSnowDrifts(){
  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
  geo.setIndex(indices);geo.computeVertexNormals();
  const material=new THREE.MeshPhysicalMaterial({
-  color:0xf0f5f7,map:snowTexture,bumpMap:snowTexture,bumpScale:.065,
-  roughness:.72,clearcoat:.12,clearcoatRoughness:.48,envMapIntensity:1.0
+  color:0xf1f6f8,map:snowTexture,bumpMap:snowTexture,bumpScale:.075,
+  roughness:.76,clearcoat:.16,clearcoatRoughness:.56,envMapIntensity:1.08,
+  side:THREE.DoubleSide
  });
  const drifts=new THREE.Mesh(geo,material);
  drifts.receiveShadow=true;drifts.castShadow=true;scene.add(drifts);
 }
-buildSnowDrifts();
-
 function buildSnowBushes(){
  const group=new THREE.Group();
  const stemMat=new THREE.MeshStandardMaterial({color:0x34483c,roughness:.95});
@@ -575,12 +578,54 @@ function emitSnowSpray(position,side,sideways,backward){
  );
 }
 
+// Persistent paired edge grooves form a shallow, fading track behind the rider.
+// They follow the actual mountain height field rather than floating as flat decals.
+const trackMaterial=new THREE.MeshStandardMaterial({
+ color:0xb8cbd4,roughness:.92,transparent:true,opacity:.56,
+ depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2
+});
+const trackGroup=new THREE.Group();scene.add(trackGroup);
+const trackSegments=[];
+let trackClock=0;
+function addTrackSegment(){
+ const heading=state.heading;
+ const sideX=Math.cos(heading),sideZ=Math.sin(heading);
+ const backX=-Math.sin(heading),backZ=Math.cos(heading);
+ const x=rider.position.x+backX*.8,z=rider.position.z+backZ*.8;
+ for(const offset of [-.27,.27]){
+  const px=x+sideX*offset,pz=z+sideZ*offset;
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.82),trackMaterial.clone());
+  mesh.position.set(px,terrain(px,pz)+.012,pz);
+  mesh.rotation.y=heading;
+  mesh.castShadow=false;mesh.receiveShadow=false;
+  trackGroup.add(mesh);trackSegments.push({mesh,age:0});
+ }
+ while(trackSegments.length>420){
+  const old=trackSegments.shift();trackGroup.remove(old.mesh);
+  old.mesh.geometry.dispose();old.mesh.material.dispose();
+ }
+}
+function updateTracks(dt){
+ trackClock+=dt;
+ if(state.speed>4&&state.air<.05&&trackClock>.085){
+  trackClock=0;addTrackSegment();
+ }
+ for(let i=trackSegments.length-1;i>=0;i--){
+  const t=trackSegments[i];t.age+=dt;
+  t.mesh.material.opacity=.56*Math.max(0,1-t.age/95);
+  if(t.age>95){
+   trackGroup.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.dispose();
+   trackSegments.splice(i,1);
+  }
+ }
+}
+
 // Individual wind-driven snowflakes. Each flake has its own position and
 // velocity; flakes that meet a tree canopy settle and remain there.
 const flakeCount=1900;
 const flakePositions=new Float32Array(flakeCount*3);
 const flakeVelocity=new Float32Array(flakeCount*3);
-const flakeStuck=new Uint8Array(flakeCount);
+const flakeStuck=new Uint8Array(flakeCount);\nconst flakeSettleAge=new Float32Array(flakeCount);
 const flakeGeometry=new THREE.BufferGeometry();
 for(let i=0;i<flakeCount;i++){
   flakePositions[i*3]=(rand()-.5)*100;
@@ -622,7 +667,7 @@ function updateSnowfall(dt,windTime){
   const windZ=.32+Math.cos(windTime*.14)*.55;
   const origin=rider.position;
   for(let i=0;i<flakeCount;i++){
-    if(flakeStuck[i])continue;
+    if(flakeStuck[i]){\n      flakeSettleAge[i]+=dt;\n      if(flakeSettleAge[i]>18)respawnFlake(i,origin);\n      continue;\n    }
     const j=i*3;
     flakeVelocity[j]=THREE.MathUtils.damp(flakeVelocity[j],windX+Math.sin(windTime*1.8+i*.07)*.35,1.1,dt);
     flakeVelocity[j+2]=THREE.MathUtils.damp(flakeVelocity[j+2],windZ+Math.cos(windTime*1.4+i*.05)*.28,1.1,dt);
