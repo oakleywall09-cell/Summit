@@ -58,7 +58,7 @@ def score_asset(slug, info):
     if info.get("type") != 2 or info.get("polycount", 0) > 600000:
         return -100
     return sum(weight for word, weight in KEYWORDS.items()
-               if re.search(r"\\b" + re.escape(word) + r"\\b", words))
+               if re.search(r"\b" + re.escape(word) + r"\b", words))
 
 
 def walk_files(node, trail=()):
