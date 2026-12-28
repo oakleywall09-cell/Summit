@@ -398,6 +398,7 @@ function buildAlpineMicroDetails(){
  let made=0;
  for(const family of families){
   for(let v=0;v<variantsPerFamily;v++){
+   const variantCount=Math.ceil(family.count/variantsPerFamily);
    let geometry;
    const variation=.72+v*.065;
    if(family.kind==='log')geometry=new THREE.CylinderGeometry(.075*variation,.11*variation,1.3+v*.13,5+(v%3));
@@ -408,10 +409,10 @@ function buildAlpineMicroDetails(){
    else if(family.kind==='pine-litter')geometry=new THREE.ConeGeometry(.035+v*.004,.5+v*.04,5);
    else geometry=new THREE.SphereGeometry(.55+v*.045,9+(v%3),5);
    geometry.computeVertexNormals();
-   const mesh=new THREE.InstancedMesh(geometry,family.mat,family.count);
+   const mesh=new THREE.InstancedMesh(geometry,family.mat,variantCount);
    mesh.castShadow=false;mesh.receiveShadow=true;mesh.frustumCulled=false;
    let placed=0,attempts=0;
-   while(placed<family.count&&attempts<family.count*12){
+   while(placed<variantCount&&attempts<variantCount*24){
     attempts++;
     const x=(rand()-.5)*520,z=(rand()-.5)*520,y=terrain(x,z);
     const runCorridor=Math.abs(x-(z*.12+5))<12&&z<90;
