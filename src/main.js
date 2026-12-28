@@ -164,7 +164,7 @@ function addModelClones(url, placements, targetHeight, limit, onFallback) {
     const count=Math.min(limit,placements.length);
     for(let i=0;i<count;i++){
       const p=placements[i], instance=source.clone(true);
-      const scale=scaleBase*(p.scale||1);
+      const scale=scaleBase*(p.scale||p.s||1);
       instance.scale.setScalar(scale);
       instance.position.set(
         p.x-(bounds.min.x+bounds.max.x)*.5*scale,
