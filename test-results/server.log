@@ -1,0 +1,6 @@
+127.0.0.1 - - [28/Dec/2026 18:42:07] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [28/Dec/2026 18:42:07] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [28/Dec/2026 18:42:07] "GET /src/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Dec/2026 18:42:07] "GET /src/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [28/Dec/2026 18:42:08] "GET /assets/models/snowboarder-character.glb HTTP/1.1" 200 -
+127.0.0.1 - - [28/Dec/2026 18:42:08] "GET /assets/models/skier-character.glb HTTP/1.1" 200 -
