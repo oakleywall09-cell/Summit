@@ -376,6 +376,117 @@ function addInstancedRocks(placements,detailedCount) {
 addInstancedForest(treePlacements,28);
 addInstancedRocks(rockPlacements,32);
 
+ 
+// Hundreds of low-cost alpine micro-details break up repeated terrain surfaces.
+// Ten families x ten geometry variants = 100 distinct procedural prop meshes.
+function buildAlpineMicroDetails(){
+ const families=[
+  {kind:'log',mat:new THREE.MeshStandardMaterial({color:0x51483d,roughness:.98}),count:90},
+  {kind:'dead-branch',mat:new THREE.MeshStandardMaterial({color:0x665b4c,roughness:1}),count:170},
+  {kind:'stump',mat:new THREE.MeshStandardMaterial({color:0x554b3e,roughness:1}),count:65},
+  {kind:'exposed-root',mat:new THREE.MeshStandardMaterial({color:0x4c453b,roughness:1}),count:110},
+  {kind:'dirty-snow',mat:new THREE.MeshStandardMaterial({color:0xaaa99e,roughness:.98}),count:180},
+  {kind:'packed-snow',mat:new THREE.MeshPhysicalMaterial({color:0xd7e2e7,roughness:.9,clearcoat:.05}),count:180},
+  {kind:'blue-ice',mat:new THREE.MeshPhysicalMaterial({color:0x8eafbd,roughness:.24,metalness:.02,transmission:.08,clearcoat:.55}),count:75},
+  {kind:'stone-chip',mat:new THREE.MeshStandardMaterial({color:0x626b70,roughness:.95}),count:180},
+  {kind:'frozen-grass',mat:new THREE.MeshStandardMaterial({color:0x5c6652,roughness:1}),count:100},
+  {kind:'pine-litter',mat:new THREE.MeshStandardMaterial({color:0x716c5a,roughness:1}),count:120}
+ ];
+ const variantsPerFamily=10;
+ const dummy=new THREE.Object3D();
+ const tempColor=new THREE.Color();
+ let made=0;
+ for(const family of families){
+  for(let v=0;v<variantsPerFamily;v++){
+   let geometry;
+   const variation=.72+v*.065;
+   if(family.kind==='log')geometry=new THREE.CylinderGeometry(.075*variation,.11*variation,1.3+v*.13,5+(v%3));
+   else if(family.kind==='dead-branch'||family.kind==='exposed-root')geometry=new THREE.CylinderGeometry(.018*variation,.052*variation,.65+v*.09,4+(v%3));
+   else if(family.kind==='stump')geometry=new THREE.CylinderGeometry(.16*variation,.23*variation,.35+v*.045,5+(v%4));
+   else if(family.kind==='stone-chip')geometry=new THREE.DodecahedronGeometry(.16+v*.035,v%2);
+   else if(family.kind==='frozen-grass')geometry=new THREE.ConeGeometry(.045+v*.006,.34+v*.035,4+(v%3));
+   else if(family.kind==='pine-litter')geometry=new THREE.ConeGeometry(.035+v*.004,.5+v*.04,5);
+   else geometry=new THREE.SphereGeometry(.55+v*.045,9+(v%3),5);
+   geometry.computeVertexNormals();
+   const mesh=new THREE.InstancedMesh(geometry,family.mat,family.count);
+   mesh.castShadow=false;mesh.receiveShadow=true;mesh.frustumCulled=false;
+   let placed=0,attempts=0;
+   while(placed<family.count&&attempts<family.count*12){
+    attempts++;
+    const x=(rand()-.5)*520,z=(rand()-.5)*520,y=terrain(x,z);
+    const runCorridor=Math.abs(x-(z*.12+5))<12&&z<90;
+    if(y<4||y>68||runCorridor)continue;
+    const hash=(v*13+placed*7+families.indexOf(family)*3)%variantsPerFamily;
+    if(hash!==v)continue;
+    const size=family.kind==='dirty-snow'||family.kind==='packed-snow'||family.kind==='blue-ice'?.45+rand()*1.1:.55+rand()*1.3;
+    dummy.position.set(x,y+(family.kind==='dirty-snow'||family.kind==='packed-snow'||family.kind==='blue-ice'?.025:.08),z);
+    dummy.rotation.set((rand()-.5)*.24,rand()*Math.PI*2,0);
+    if(['log','dead-branch','exposed-root','pine-litter'].includes(family.kind))dummy.rotation.z=Math.PI/2+(rand()-.5)*.24;
+    if(family.kind==='frozen-grass')dummy.rotation.set((rand()-.5)*.4,rand()*Math.PI*2,(rand()-.5)*.4);
+    if(family.kind==='dirty-snow'||family.kind==='packed-snow'||family.kind==='blue-ice')dummy.scale.set(size,.045+rand()*.035,size*(.55+rand()*.4));
+    else if(family.kind==='stone-chip')dummy.scale.set(size*(.7+rand()*.6),size*(.35+rand()*.35),size*(.65+rand()*.55));
+    else dummy.scale.set(size*(.55+rand()*.65),size*(.6+rand()*.65),size*(.55+rand()*.65));
+    dummy.updateMatrix();mesh.setMatrixAt(placed,dummy.matrix);
+    tempColor.setHSL(.085+rand()*.055,.08+rand()*.22,.28+rand()*.26);
+    if(family.kind==='blue-ice')tempColor.setHSL(.54,.22,.64+rand()*.12);
+    if(family.kind==='packed-snow')tempColor.setHSL(.55,.12,.78+rand()*.1);
+    if(family.kind==='dirty-snow')tempColor.setHSL(.12,.08,.57+rand()*.12);
+    if(family.kind==='frozen-grass')tempColor.setHSL(.24,.18,.28+rand()*.12);
+    mesh.setColorAt(placed,tempColor);placed++;
+   }
+   mesh.count=placed;mesh.instanceMatrix.needsUpdate=true;
+   if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+   scene.add(mesh);made++;
+  }
+ }
+ console.info('SUMMIT procedural micro-detail variants:',made);
+}
+buildAlpineMicroDetails();
+
+// Load up to 100 unique, locally bundled Poly Haven CC0 glTF micro-assets.
+// Each unique source model is placed once in the world; all files are local.
+async function loadAlpineDetailLibrary(){
+ try{
+  const response=await fetch('./assets/environment/details/manifest.json');
+  if(!response.ok)throw new Error('Detail model manifest not present yet');
+  const manifest=await response.json();
+  const assets=(manifest.assets||[]).slice(0,100);
+  const loader=new GLTFLoader();
+  let loaded=0;
+  for(const asset of assets){
+   const p=new Promise(resolve=>loader.load(asset.path,gltf=>{
+    const source=gltf.scene;source.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(source);
+    const size=bounds.getSize(new THREE.Vector3());
+    const height=Math.max(.01,size.y);
+    const words=(asset.name+' '+asset.category+' '+(asset.tags||[]).join(' ')).toLowerCase();
+    const target=/branch|twig|log|root|wood|stump/.test(words)?1.65:
+      /rock|stone|boulder|pebble/.test(words)?.85:
+      /grass|plant|shrub|bush|fern/.test(words)?.72:1.15;
+    const scale=target/height;
+    const instance=source.clone(true);
+    instance.scale.setScalar(scale);
+    let x=0,z=0,y=0,found=false;
+    for(let tries=0;tries<30;tries++){
+     x=(rand()-.5)*520;z=(rand()-.5)*520;y=terrain(x,z);
+     if(y>4&&y<66&&!(Math.abs(x-(z*.12+5))<12&&z<90)){found=true;break;}
+    }
+    if(found){
+     instance.position.set(x-(bounds.min.x+bounds.max.x)*.5*scale,
+       y-bounds.min.y*scale,z-(bounds.min.z+bounds.max.z)*.5*scale);
+     instance.rotation.y=rand()*Math.PI*2;
+     instance.traverse(node=>{if(node.isMesh){node.castShadow=false;node.receiveShadow=true;}});
+     scene.add(instance);loaded++;
+    }
+    resolve();
+   },undefined,error=>{console.warn('Detail asset skipped:',asset.slug,error);resolve();}));
+   await p;
+  }
+  console.info('SUMMIT locally bundled CC0 detail models loaded:',loaded);
+ }catch(error){console.info('SUMMIT detail library:',error.message);}
+}
+loadAlpineDetailLibrary();
+
 // Distant jagged alpine skyline. Faceted rock buttresses and irregular
 // snow caps replace the repeated cone silhouettes of the early prototype.
 function makeDistantPeak(radius,height){
