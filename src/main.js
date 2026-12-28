@@ -246,6 +246,12 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 const clock=new THREE.Clock();
+const menu=document.querySelector('#main-menu');
+document.body.classList.add('menu-open');
+document.querySelector('#play-button').addEventListener('click',()=>{
+  menu.classList.add('hidden');
+  document.body.classList.remove('menu-open');
+});
 const follow=new THREE.Vector3();
 const target=new THREE.Vector3();
 function frame(){
