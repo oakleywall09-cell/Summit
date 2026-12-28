@@ -44,6 +44,24 @@ const fs = require('fs');
     await page.keyboard.press('r');
     await page.waitForTimeout(400);
     check('R reset key received',true);
+
+    // Verify the phone layout and on-screen controls in a narrow viewport.
+    const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+    mobile.on('pageerror',e=>errors.push('MOBILE PAGE: '+e.stack));
+    await mobile.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle',timeout:90000});
+    await mobile.waitForTimeout(2500);
+    check('Mobile touch controls visible',await mobile.locator('#touch-controls').isVisible());
+    await mobile.locator('#play-button').click();
+    const accelerate=mobile.locator('#touch-controls [data-key="ArrowUp"]');
+    await accelerate.dispatchEvent('pointerdown',{pointerId:1,pointerType:'touch'});
+    await mobile.waitForTimeout(900);
+    await accelerate.dispatchEvent('pointerup',{pointerId:1,pointerType:'touch'});
+    const mobileSpeed=Number((await mobile.locator('#speed').textContent()).trim());
+    check('Mobile accelerate control works',mobileSpeed>0,'Speed: '+mobileSpeed+' km/h');
+    await mobile.locator('#touch-switch').click();
+    check('Mobile discipline switch works',(await mobile.locator('#mode').textContent()).trim()==='SKI');
+    await mobile.screenshot({path:'test-results/04-mobile-controls.png',timeout:90000,animations:'disabled'});
+    await mobile.close();
   } catch(e) {
     errors.push('TEST: '+(e.stack||e));
   } finally {
