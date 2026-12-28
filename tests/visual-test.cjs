@@ -5,9 +5,11 @@ const fs = require('fs');
   const browser = await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader']});
   const page = await browser.newPage({viewport:{width:1600,height:900},deviceScaleFactor:1});
   const errors = [];
+  const { execFileSync } = require('child_process');
+  try { execFileSync('node',['--input-type=module','--check'],{input:fs.readFileSync('src/main.js','utf8'),stdio:['pipe','pipe','pipe']}); } catch(e) { errors.push('SYNTAX: '+e.stderr.toString()); }
   const checks = [];
   const check = (name, pass, detail='') => checks.push({name,pass:!!pass,detail});
-  page.on('pageerror',e=>errors.push('PAGE: '+e.message));
+  page.on('pageerror',e=>errors.push('PAGE: '+e.stack));
   page.on('console',m=>{if(m.type()==='error')errors.push('CONSOLE: '+m.text())});
   page.on('requestfailed',r=>errors.push('REQUEST: '+r.url()+' '+r.failure()?.errorText));
   try {
