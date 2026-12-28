@@ -183,7 +183,7 @@ snowTexture.wrapS = snowTexture.wrapT = THREE.RepeatWrapping;
 snowTexture.repeat.set(1,1);
 snowTexture.colorSpace = THREE.SRGBColorSpace;
 snowTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(),8);
-const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshPhysicalMaterial({map:snowTexture,vertexColors:true,roughness:0.66,bumpMap:snowTexture,bumpScale:0.10,metalness:0,clearcoat:0.28,clearcoatRoughness:0.32,envMapIntensity:1.08}));
+const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshPhysicalMaterial({map:snowTexture,vertexColors:true,roughness:0.78,roughnessMap:snowTexture,bumpMap:snowTexture,bumpScale:0.14,metalness:0,clearcoat:0.16,clearcoatRoughness:0.48,envMapIntensity:1.16}));
 mountain.receiveShadow = true;
 scene.add(mountain);
 
