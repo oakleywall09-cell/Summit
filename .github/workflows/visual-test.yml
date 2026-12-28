@@ -1,0 +1,68 @@
+name: SUMMIT visual browser test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "assets/visual-test.trigger"
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependencies
+        run: |
+          npm init -y
+          npm install --no-save three@0.170.0 playwright
+          npx playwright install --with-deps chromium
+      - name: Start local server
+        run: |
+          python3 -m http.server 4173 > /tmp/summit-server.log 2>&1 &
+          echo $! > /tmp/summit-server.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/summit-server.log
+          exit 1
+      - name: Capture menu and gameplay
+        run: |
+          mkdir -p test-output
+          cat > /tmp/summit-visual-test.cjs <<'EOF'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+            const page = await browser.newPage({viewport:{width:1600,height:900},deviceScaleFactor:1});
+            const errors=[];
+            page.on('pageerror',e=>errors.push('PAGE: '+e.message));
+            page.on('console',m=>{if(m.type()==='error')errors.push('CONSOLE: '+m.text())});
+            page.on('requestfailed',r=>errors.push('REQUEST: '+r.url()+' '+r.failure()?.errorText));
+            await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle',timeout:90000});
+            await page.waitForTimeout(12000);
+            await page.screenshot({path:'test-output/01-menu.png'});
+            await page.locator('#play-button').click();
+            await page.waitForTimeout(8000);
+            await page.screenshot({path:'test-output/02-gameplay.png'});
+            await page.keyboard.press('c');
+            await page.waitForTimeout(1500);
+            await page.screenshot({path:'test-output/03-ski-mode.png'});
+            require('fs').writeFileSync('test-output/browser-report.txt',JSON.stringify({title:await page.title(),errors,bodyClass:await page.locator('body').getAttribute('class')},null,2));
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          EOF
+          node /tmp/summit-visual-test.cjs
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: summit-visual-test
+          path: test-output/
+          if-no-files-found: warn
