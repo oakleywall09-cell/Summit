@@ -1,6 +1,6 @@
 # SUMMIT — 3D asset credits
 
-SUMMIT uses the following 3D assets. The skier and snowboarder GLB files are bundled in the repository; Poly Haven scenery models currently load from their asset CDN.
+SUMMIT uses CC0 assets. The rider models, pine and boulder scenery, and the alpine detail-model library are bundled locally when the model-vendor workflows complete. The game does not need to fetch those scenery models from a third-party CDN at runtime.
 
 ## Pine Sapling Small
 - Original asset: Poly Haven, model by Rob Tuytel.
