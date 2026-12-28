@@ -1,0 +1,42 @@
+name: Vendor CC0 rider models
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "assets/import-models.trigger"
+
+permissions:
+  contents: write
+
+jobs:
+  vendor-models:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out SUMMIT
+        uses: actions/checkout@v4
+      - name: Download and verify CC0 GLB models
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/models
+          curl --fail --location --retry 3 --output assets/models/snowboarder-character.glb https://mint.gg/free-3d-models/download/snowboarder-character.glb
+          curl --fail --location --retry 3 --output assets/models/skier-character.glb https://mint.gg/free-3d-models/download/skier-character.glb
+          for model in assets/models/*.glb; do
+            test "$(head -c 4 "$model")" = "glTF"
+            test "$(stat -c %s "$model")" -gt 100000
+          done
+          ls -lh assets/models
+      - name: Commit bundled models
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/models/*.glb
+          if git diff --cached --quiet; then
+            echo "Model files already match; no commit needed."
+          else
+            git commit -m "Vendor CC0 skier and snowboarder GLB assets"
+            git push
+          fi
