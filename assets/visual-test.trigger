@@ -1,1 +1,1 @@
-Run browser checks for wind, snow deposition and rider track update.
+Run final browser validation for optimized tracks and powder shading.
