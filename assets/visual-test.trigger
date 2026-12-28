@@ -1,1 +1,2 @@
 Run visual checks with locally bundled environment models and instanced scenery.
+Visual test after alpine terrain rebuild: 2026-12-28T13:44:00-06:00
