@@ -54,7 +54,7 @@ const terrain = (x,z) => {
 };
 
 const size = 620, seg = 180;
-const positions = [], colors = [], indices = [];
+const positions = [], colors = [], uvs = [], indices = [];
 const color = new THREE.Color();
 for (let iz=0; iz<=seg; iz++) {
   const z = -size/2 + size*iz/seg;
@@ -62,6 +62,7 @@ for (let iz=0; iz<=seg; iz++) {
     const x = -size/2 + size*ix/seg;
     const y = terrain(x,z);
     positions.push(x,y,z);
+    uvs.push(x/34, z/34);
     const shade = THREE.MathUtils.smoothstep(y, 8, 105);
     color.setRGB(0.76+shade*0.12, 0.83+shade*0.11, 0.87+shade*0.10);
     const variation = 0.985 + 0.015*Math.sin(x*0.17+z*0.11);
@@ -75,9 +76,43 @@ for (let iz=0; iz<=seg; iz++) {
 const terrainGeo = new THREE.BufferGeometry();
 terrainGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
 terrainGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+terrainGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
 terrainGeo.setIndex(indices);
 terrainGeo.computeVertexNormals();
-const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.98}));
+// Blend clean snow with exposed alpine rock on steep faces.
+const terrainColors = terrainGeo.attributes.color;
+const terrainNormals = terrainGeo.attributes.normal;
+for (let i=0; i<terrainColors.count; i++) {
+  const steepness = 1 - Math.max(0, terrainNormals.getY(i));
+  const rock = THREE.MathUtils.smoothstep(steepness, 0.30, 0.72);
+  const altitude = THREE.MathUtils.smoothstep(terrainGeo.attributes.position.getY(i), 10, 78);
+  const snow = new THREE.Color(0xe8f0f2);
+  const stone = new THREE.Color(0x68747a).lerp(new THREE.Color(0x929b9e), altitude*.35);
+  snow.lerp(stone, rock*.88);
+  terrainColors.setXYZ(i, snow.r, snow.g, snow.b);
+}
+terrainColors.needsUpdate = true;
+
+// Fine-grain snow surface texture generated locally; no external asset dependency.
+const snowCanvas = document.createElement('canvas');
+snowCanvas.width = snowCanvas.height = 256;
+const snowCtx = snowCanvas.getContext('2d');
+snowCtx.fillStyle = '#e9f1f4';
+snowCtx.fillRect(0,0,256,256);
+let snowSeed = 4137;
+const snowRand = () => { snowSeed=(snowSeed*1664525+1013904223)>>>0; return snowSeed/4294967296; };
+for (let i=0; i<12500; i++) {
+  const v = Math.floor(190 + snowRand()*55);
+  snowCtx.fillStyle = `rgba(${v},${v+Math.min(255-v,5)},${Math.min(255,v+8)},${0.10+snowRand()*.20})`;
+  const r = .35 + snowRand()*1.15;
+  snowCtx.beginPath(); snowCtx.arc(snowRand()*256,snowRand()*256,r,0,Math.PI*2); snowCtx.fill();
+}
+const snowTexture = new THREE.CanvasTexture(snowCanvas);
+snowTexture.wrapS = snowTexture.wrapT = THREE.RepeatWrapping;
+snowTexture.repeat.set(1,1);
+snowTexture.colorSpace = THREE.SRGBColorSpace;
+snowTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(),8);
+const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({map:snowTexture,vertexColors:true,roughness:0.96}));
 mountain.receiveShadow = true;
 scene.add(mountain);
 
