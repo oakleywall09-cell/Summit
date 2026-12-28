@@ -17,3 +17,14 @@
 body.menu-open .topbar,body.menu-open .hud,body.menu-open .bottom,body.menu-open .crosshair{opacity:0;visibility:hidden}
 .topbar,.hud,.bottom,.crosshair{transition:opacity .35s,visibility .35s}
 @media(max-width:650px){.menu{padding:26px}.menu-logo{font-size:88px}.menu-footer{left:26px;right:26px;bottom:17px;font-size:7px;gap:14px}.menu-meta{font-size:7px;gap:8px}}
+
+/* Mobile controls: large, thumb-reachable and hidden on desktop. */
+#touch-controls{display:none;position:fixed;inset:auto 14px 116px;z-index:12;justify-content:space-between;align-items:flex-end;pointer-events:none;touch-action:none}
+#touch-controls button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid #ffffff70;background:rgba(12,25,32,.58);color:#f5f8fa;backdrop-filter:blur(10px);box-shadow:0 5px 20px #07131c55;font:700 12px Inter,Arial,sans-serif;letter-spacing:1px}
+.touch-steer{display:flex;gap:8px}
+.touch-steer button{width:58px;height:58px;border-radius:50%;font:400 35px Arial}
+.touch-action{display:grid;grid-template-columns:repeat(2,68px);gap:8px}
+.touch-action button{height:48px;border-radius:5px;font-size:9px}
+#touch-controls button.is-pressed{background:rgba(224,239,244,.85);color:#12232c;transform:scale(.96)}
+@media (pointer:coarse),(max-width:760px){#touch-controls{display:flex}.hud{bottom:12px}.bottom{bottom:18px}.hint{display:none}.location{font-size:7px}}
+@media (max-width:430px){.hud{gap:8px;padding:9px 10px}.metric strong{font-size:19px}.metric small,.metric em{font-size:7px}.metric .mode{font-size:11px}.divider{height:30px}#touch-controls{inset:auto 10px 104px}.touch-steer button{width:54px;height:54px}.touch-action{grid-template-columns:repeat(2,62px)}.touch-action button{height:44px}}
