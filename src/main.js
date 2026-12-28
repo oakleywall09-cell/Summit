@@ -211,16 +211,16 @@ function addModelClones(url, placements, targetHeight, limit, onFallback) {
     console.info(`SUMMIT loaded ${count} CC0 models:`,url);
   },undefined,error=>{
     console.warn('SUMMIT model load failed; using fallback geometry:',url,error);
-    placements.forEach(p=>onFallback(p.x,p.z,p.scale||p.s||1));
+    placements.slice(0,Math.min(limit,placements.length)).forEach(p=>onFallback(p.x,p.z,p.scale||p.s||1));
   });
 }
 addModelClones(
-  'https://cdn.codexve.cn/polyhaven-pine-sapling-small/model/pine_sapling_small_1k.gltf',
-  treePlacements, 9.5, 190, addFallbackTree
+  './assets/environment/pine/pine_sapling_small_1k.gltf',
+  treePlacements, 9.5, 8, addFallbackTree
 );
 addModelClones(
-  'https://cdn.codexve.cn/boulder-01/model/boulder_01_1k.gltf',
-  rockPlacements, 3.2, 95, addFallbackRock
+  './assets/environment/boulder/boulder_01_1k.gltf',
+  rockPlacements, 3.2, 18, addFallbackRock
 );
 
 // Distant alpine peaks
