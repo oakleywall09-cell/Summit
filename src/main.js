@@ -651,7 +651,17 @@ const treeCellSize=12;
 for(const p of treePlacements){
   const key=Math.floor(p.x/treeCellSize)+','+Math.floor(p.z/treeCellSize);
   if(!treeCells.has(key))treeCells.set(key,[]);
-  treeCells.get(key).push(p);
+  treeCells.get(key).push({...p,type:'tree'});
+}
+for(const p of rockPlacements){
+  const key=Math.floor(p.x/treeCellSize)+','+Math.floor(p.z/treeCellSize);
+  if(!treeCells.has(key))treeCells.set(key,[]);
+  treeCells.get(key).push({...p,type:'rock'});
+}
+for(const p of bushPlacements){
+  const key=Math.floor(p.x/treeCellSize)+','+Math.floor(p.z/treeCellSize);
+  if(!treeCells.has(key))treeCells.set(key,[]);
+  treeCells.get(key).push({...p,type:'bush'});
 }
 function respawnFlake(i,origin){
   flakePositions[i*3]=origin.x+(rand()-.5)*100;
@@ -675,20 +685,23 @@ function updateSnowfall(dt,windTime){
     flakePositions[j+1]+=flakeVelocity[j+1]*dt;
     flakePositions[j+2]+=flakeVelocity[j+2]*dt;
     const x=flakePositions[j],y=flakePositions[j+1],z=flakePositions[j+2];
-    // Approximate the layered canopy envelope of the nearby pine models.
+    // Snow settles briefly on pine canopies, exposed boulder crowns and shrub tips.
     const cx=Math.floor(x/treeCellSize),cz=Math.floor(z/treeCellSize);
     let settled=false;
     for(let ox=-1;ox<=1&&!settled;ox++)for(let oz=-1;oz<=1&&!settled;oz++){
       const nearby=treeCells.get((cx+ox)+','+(cz+oz));
       if(!nearby)continue;
-      for(const tree of nearby){
-        const dx=x-tree.x,dz=z-tree.z,scale=tree.scale||1;
-        const canopyY=terrain(tree.x,tree.z);
-        const height=y-canopyY;
-        const radius=1.75*scale;
-        if(height>2.0*scale&&height<9.2*scale&&dx*dx+dz*dz<radius*radius){
-          flakeStuck[i]=1;
-          flakePositions[j+1]=canopyY+Math.min(9.1*scale,Math.max(2.1*scale,height));
+      for(const obstacle of nearby){
+        const dx=x-obstacle.x,dz=z-obstacle.z;
+        const scale=obstacle.scale||obstacle.s||1;
+        const baseY=terrain(obstacle.x,obstacle.z);
+        const height=y-baseY;
+        const radius=obstacle.type==='tree'?1.75*scale:obstacle.type==='rock'?1.15*scale:.8*scale;
+        const minHeight=obstacle.type==='tree'?2*scale:obstacle.type==='rock'?.35*scale:.25*scale;
+        const maxHeight=obstacle.type==='tree'?9.2*scale:obstacle.type==='rock'?2.8*scale:1.05*scale;
+        if(height>minHeight&&height<maxHeight&&dx*dx+dz*dz<radius*radius){
+          flakeStuck[i]=1;flakeSettleAge[i]=0;
+          flakePositions[j+1]=baseY+Math.min(maxHeight,Math.max(minHeight,height));
           settled=true;break;
         }
       }
@@ -754,7 +767,7 @@ function frame(){
  rider.position.x+=dx;rider.position.z+=dz;
  rider.position.x=THREE.MathUtils.clamp(rider.position.x,-280,280);
  rider.position.z=THREE.MathUtils.clamp(rider.position.z,-280,280);
- const ground=terrain(rider.position.x,rider.position.z);
+ const previousAir=state.air;\n const ground=terrain(rider.position.x,rider.position.z);
  const jump=keys.has('Space');
  if(jump&&!state.wasJump&&state.air===0)state.airVelocity=8.2;
  state.wasJump=jump;
@@ -764,6 +777,12 @@ function frame(){
   if(state.air===0)state.airVelocity=0;
  }
  rider.position.y=ground+.2+state.air;
+ if(previousAir>.35&&state.air===0){
+  const side=new THREE.Vector3(Math.cos(state.heading),0,Math.sin(state.heading));
+  const rear=new THREE.Vector3(-forwardX,0,-forwardZ);
+  const landing=rider.position.clone();landing.y=ground+.12;
+  for(let k=0;k<26;k++)emitSnowSpray(landing,side,(rand()-.5)*3.8,rear);
+ }
  rider.rotation.y=state.heading;
  rider.rotation.z=-state.turn*Math.min(state.speed/35,1)*.35;
  rider.rotation.x=Math.sin(clock.elapsedTime*10)*Math.min(state.speed/36,.2);
