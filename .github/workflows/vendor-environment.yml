@@ -1,0 +1,63 @@
+name: Vendor Poly Haven environment models
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "assets/environment/import.trigger"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  vendor-environment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Download complete 1K CC0 glTF assets and dependencies
+        run: |
+          python - <<'PY'
+          import json, pathlib, urllib.parse, urllib.request
+          assets = {
+            "pine": ("https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/pine_sapling_small/pine_sapling_small_1k.gltf", pathlib.Path("assets/environment/pine")),
+            "boulder": ("https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/boulder_01/boulder_01_1k.gltf", pathlib.Path("assets/environment/boulder")),
+          }
+          for name, (model_url, folder) in assets.items():
+            folder.mkdir(parents=True, exist_ok=True)
+            with urllib.request.urlopen(model_url, timeout=60) as response:
+              gltf_bytes = response.read()
+            gltf = json.loads(gltf_bytes)
+            (folder / pathlib.Path(urllib.parse.urlparse(model_url).path).name).write_bytes(gltf_bytes)
+            dependencies = [x.get("uri") for x in gltf.get("buffers", [])] + [x.get("uri") for x in gltf.get("images", [])]
+            for uri in dependencies:
+              if not uri or uri.startswith("data:"):
+                continue
+              parsed = urllib.parse.urlparse(uri)
+              if parsed.scheme or uri.startswith("/") or ".." in pathlib.PurePosixPath(parsed.path).parts:
+                raise ValueError(f"Unsafe external dependency path: {uri}")
+              destination = folder / pathlib.PurePosixPath(parsed.path)
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              dependency_url = urllib.parse.urljoin(model_url, uri)
+              with urllib.request.urlopen(dependency_url, timeout=60) as response:
+                data = response.read()
+              if not data:
+                raise ValueError(f"Empty dependency: {uri}")
+              destination.write_bytes(data)
+              print(f"{name}: {destination} ({len(data)} bytes)")
+            print(f"{name}: verified {len(dependencies)} dependencies")
+          PY
+      - name: Commit bundled environment assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/environment
+          if git diff --cached --quiet; then
+            echo "Environment assets already current."
+          else
+            git commit -m "Vendor CC0 Poly Haven forest and rock models"
+            git push
+          fi
