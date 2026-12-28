@@ -1,6 +1,6 @@
 # SUMMIT — 3D asset credits
 
-SUMMIT uses the following externally hosted 3D assets. They are loaded at runtime as glTF models; the game does not bundle their binary files in this repository.
+SUMMIT uses the following 3D assets. The skier and snowboarder GLB files are being bundled into the repository by the GitHub Actions asset-vendor workflow; Poly Haven scenery models currently load from their asset CDN.
 
 ## Pine Sapling Small
 - Original asset: Poly Haven, model by Rob Tuytel.
@@ -19,18 +19,20 @@ SUMMIT uses the following externally hosted 3D assets. They are loaded at runtim
 ## Snowboarder Character
 - Source: Mint, Snowboarder Character.
 - License: CC0 1.0 Universal.
-- Runtime GLB: https://mint.gg/free-3d-models/download/snowboarder-character.glb
+- Bundled path: `assets/models/snowboarder-character.glb`
+- Source download: https://mint.gg/free-3d-models/download/snowboarder-character.glb
 - 19,490 triangles; 1.6 MB; static mesh with embedded textures (not rigged or animated).
 - Asset information and license: https://mint.gg/free-3d-models/snowboarder-character
 
 ## Skier Character
 - Source: Mint, Skier Character.
 - License: CC0 1.0 Universal.
-- Runtime GLB: https://mint.gg/free-3d-models/download/skier-character.glb
+- Bundled path: `assets/models/skier-character.glb`
+- Source download: https://mint.gg/free-3d-models/download/skier-character.glb
 - 19,042 triangles; 1.5 MB; static mesh with embedded textures (not rigged or animated).
 - Asset information and license: https://mint.gg/free-3d-models/skier-character
 
 ## Notes
-- These models are downloaded by the browser from the asset host when the game loads. A working internet connection is required.
-- If a model fails to load, SUMMIT falls back to its lightweight procedural scenery.
+- The rider models are loaded from the repository when present, with their public source URLs retained as fallbacks. The GitHub Actions workflow fetches the binary files and commits them to `assets/models/`.
+- The Poly Haven tree and boulder models still load from their CDN and require internet access. If any model fails to load, SUMMIT uses lightweight procedural fallback geometry.
 - Poly Haven assets are CC0. The Poly Haven API documentation asks products using its live API to identify Poly Haven as the source; these models are being loaded from the listed asset CDN rather than queried through the live API.
