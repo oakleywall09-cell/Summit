@@ -15,6 +15,11 @@ const fs = require('fs');
   try {
     await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle',timeout:90000});
     await page.waitForTimeout(10000);
+    check('210 procedural detail variants',await page.evaluate(()=>window.__SUMMIT_DETAIL_VARIANTS__===210),'Variants: '+await page.evaluate(()=>window.__SUMMIT_DETAIL_VARIANTS__));
+    check('CC0 detail manifest available',await page.evaluate(()=>window.__SUMMIT_DETAIL_MODELS_TOTAL__===50),'Manifest assets: '+await page.evaluate(()=>window.__SUMMIT_DETAIL_MODELS_TOTAL__));
+    await page.waitForFunction(()=>window.__SUMMIT_DETAIL_MODELS_LOADED__!==undefined,null,{timeout:90000});
+    const loadedModels=await page.evaluate(()=>window.__SUMMIT_DETAIL_MODELS_LOADED__);
+    check('CC0 detail models load',loadedModels>=40,'Loaded '+loadedModels+' of 50 bundled models');
     check('SUMMIT page title',(await page.title()).includes('SUMMIT'),await page.title());
     check('Main menu visible',await page.locator('#main-menu').isVisible());
     check('Canvas exists',await page.locator('#game').count()===1);
