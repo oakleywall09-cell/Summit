@@ -98,7 +98,7 @@ function addTree(x,z,scale=1) {
   trunk.position.y=1.2; trunk.castShadow=true; g.add(trunk);
   for(let i=0;i<4;i++){
     const h=3.4-i*.45, r=1.65-i*.28;
-    const crown=new THREE.Mesh(new THREE.ConeGeometry(r,h,8,1),pineMats[(i+Math.floor(x+z))%3<0?0:(i+Math.floor(x+z))%3]);
+    const crown=new THREE.Mesh(new THREE.ConeGeometry(r,h,8,1),pineMats[((i+Math.floor(x+z))%3+3)%3]);
     crown.position.y=2.1+i*.82; crown.castShadow=true; crown.receiveShadow=true; g.add(crown);
   }
   scene.add(g);
@@ -134,6 +134,21 @@ function cable(a,b){
  mesh.position.copy(mid);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());scene.add(mesh);
 }
 cable(liftPoints[0],liftPoints[1]);cable(liftPoints[1],liftPoints[2]);
+function addLiftChairs(a,b,count){
+ const dir=new THREE.Vector3().subVectors(b,a);
+ for(let i=1;i<=count;i++){
+  const t=i/(count+1), p=a.clone().addScaledVector(dir,t);
+  const hanger=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,2.1,6),cableMat);
+  hanger.position.copy(p).add(new THREE.Vector3(0,-1.05,0));scene.add(hanger);
+  const seat=new THREE.Group();seat.position.copy(p).add(new THREE.Vector3(0,-2.2,0));
+  const cushion=new THREE.Mesh(new THREE.BoxGeometry(2.2,.18,.55),orangeMat);cushion.position.y=-.05;seat.add(cushion);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(2.2,.9,.14),roofMat);back.position.set(0,.38,-.23);seat.add(back);
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(2.3,.08,.08),cableMat);bar.position.set(0,-.5,.38);seat.add(bar);
+  scene.add(seat);
+ }
+}
+addLiftChairs(liftPoints[0],liftPoints[1],5);
+addLiftChairs(liftPoints[1],liftPoints[2],5);
 for(const p of liftPoints){
  const tower=new THREE.Group();tower.position.copy(p);
  const legGeo=new THREE.CylinderGeometry(.22,.3,8,8);
@@ -160,6 +175,16 @@ lodge(-65,95,1.15);lodge(-82,112,.65);lodge(-48,111,.7);
 // Rider group, deliberately modular for later replacement with an authored rigged model
 const rider=new THREE.Group();
 const board=new THREE.Mesh(new THREE.BoxGeometry(1.0,.12,3.2),orangeMat);board.position.y=.12;board.castShadow=true;rider.add(board);
+const skiGroup=new THREE.Group();rider.add(skiGroup);
+for(const side of [-1,1]){
+ const ski=new THREE.Mesh(new THREE.BoxGeometry(.18,.10,3.45),orangeMat);
+ ski.position.set(side*.34,.13,0);ski.castShadow=true;skiGroup.add(ski);
+ const tip=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),orangeMat);
+ tip.position.set(side*.34,.16,-1.68);tip.scale.set(1,.7,1.4);skiGroup.add(tip);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,2.0,6),blackMat);
+ pole.position.set(side*.72,1.0,.2);pole.rotation.z=side*.18;skiGroup.add(pole);
+}
+skiGroup.visible=false;
 const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,5,10),jacketMat);torso.position.y=1.65;torso.castShadow=true;rider.add(torso);
 const hips=new THREE.Mesh(new THREE.BoxGeometry(.72,.42,.5),pantsMat);hips.position.set(0,1.05,0);rider.add(hips);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),helmetMat);head.position.set(0,2.55,-.05);head.castShadow=true;rider.add(head);
@@ -170,9 +195,20 @@ for(const side of [-1,1]){
 }
 rider.position.set(5,terrain(5,70)+.2,70);scene.add(rider);
 
-const state={speed:0,heading:0,mode:'SNOWBOARD',air:0,turn:0};
+const state={speed:0,heading:0,mode:'SNOWBOARD',air:0,turn:0,wasJump:false};
 const keys=new Set();
-addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='KeyC'){state.mode=state.mode==='SNOWBOARD'?'SKI':'SNOWBOARD';document.querySelector('#mode').textContent=state.mode;}if(e.code==='KeyR'){rider.position.set(5,terrain(5,70)+.2,70);state.speed=0;state.heading=0;}});
+function setMode(){
+ state.mode=state.mode==='SNOWBOARD'?'SKI':'SNOWBOARD';
+ board.visible=state.mode==='SNOWBOARD';skiGroup.visible=state.mode==='SKI';
+ document.querySelector('#mode').textContent=state.mode;
+}
+function resetRide(){rider.position.set(5,terrain(5,70)+.2,70);state.speed=0;state.heading=0;state.air=0;}
+addEventListener('keydown',e=>{
+ keys.add(e.code);
+ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+ if(e.code==='KeyC'&&!e.repeat)setMode();
+ if(e.code==='KeyR'&&!e.repeat)resetRide();
+});
 addEventListener('keyup',e=>keys.delete(e.code));
 const clock=new THREE.Clock();
 const follow=new THREE.Vector3();
@@ -194,12 +230,18 @@ function frame(){
  rider.position.z=THREE.MathUtils.clamp(rider.position.z,-280,280);
  const ground=terrain(rider.position.x,rider.position.z);
  rider.position.y=ground+.2+state.air;
- if(keys.has('Space')&&state.air===0)state.air=1.2;
- if(state.air>0)state.air=Math.max(0,state.air-8*dt);
+ const jump=keys.has('Space');
+ if(jump&&!state.wasJump&&state.air===0)state.air=2.0;
+ state.wasJump=jump;
+ if(state.air>0)state.air=Math.max(0,state.air-6.5*dt);
  rider.rotation.y=state.heading;
  rider.rotation.z=-state.turn*Math.min(state.speed/35,1)*.35;
  rider.rotation.x=Math.sin(clock.elapsedTime*10)*Math.min(state.speed/36,.2);
- board.rotation.y=state.mode==='SKI'?0:0;
+ board.rotation.y=0;
+ skiGroup.rotation.y=0;
+ const slopeX=(terrain(rider.position.x+1,rider.position.z)-terrain(rider.position.x-1,rider.position.z))*.5;
+ const slopeZ=(terrain(rider.position.x,rider.position.z+1)-terrain(rider.position.x,rider.position.z-1))*.5;
+ rider.rotation.x=THREE.MathUtils.clamp(-slopeZ*.12,-.28,.28)+Math.sin(clock.elapsedTime*10)*Math.min(state.speed/36,.12);
  const camOffset=new THREE.Vector3(Math.sin(state.heading)*10,7+state.speed*.07,Math.cos(state.heading)*15);
  target.copy(rider.position).add(new THREE.Vector3(0,1.2,0));
  follow.copy(rider.position).add(camOffset);
