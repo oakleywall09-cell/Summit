@@ -172,17 +172,17 @@ function addFallbackTree(x,z,scale=1) {
   const y=terrain(x,z), g=new THREE.Group();
   g.position.set(x,y,z);g.scale.setScalar(scale);
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,2.4,7),trunkMat);
-  trunk.position.y=1.2;g.add(trunk);
+  trunk.position.y=1.2;trunk.castShadow=true;trunk.receiveShadow=true;g.add(trunk);
   for(let i=0;i<4;i++){
     const crown=new THREE.Mesh(new THREE.ConeGeometry(1.65-i*.28,3.4-i*.45,8),pineMats[i%3]);
-    crown.position.y=2.1+i*.82;g.add(crown);
+    crown.position.y=2.1+i*.82;crown.castShadow=true;crown.receiveShadow=true;g.add(crown);
   }
   scene.add(g);
 }
 function addFallbackRock(x,z,s=1) {
   const mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(s,1),rockMat);
   mesh.position.set(x,terrain(x,z)+s*.28,z);mesh.scale.set(1.35,.65,1);
-  mesh.rotation.y=rand()*6;scene.add(mesh);
+  mesh.rotation.y=rand()*6;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
 }
 function addModelClones(url, placements, targetHeight, limit, onFallback) {
   const loader=new GLTFLoader();
