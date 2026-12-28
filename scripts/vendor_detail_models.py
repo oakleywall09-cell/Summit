@@ -82,9 +82,7 @@ def choose_gltf(file_tree):
     choices.sort(key=lambda item: item[0])
     rank, trail, main = choices[0]
     branch = file_tree
-    for part in trail:
-        if part == "include":
-            break
+    for part in trail[:-1]:
         branch = branch[int(part)] if isinstance(branch, list) else branch[part]
     dependencies = branch.get("include", {}) if isinstance(branch, dict) else {}
     files = {}
