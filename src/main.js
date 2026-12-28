@@ -193,16 +193,16 @@ for(const side of [-1,1]){
  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.75,4,8),pantsMat);leg.position.set(side*.24,.62,.08);leg.rotation.x=.25;rider.add(leg);
  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.72,4,8),jacketMat);arm.position.set(side*.52,1.72,.02);arm.rotation.z=side*.7;arm.rotation.x=.2;rider.add(arm);
 }
-rider.position.set(5,terrain(5,70)+.2,70);scene.add(rider);
+rider.position.set(18,terrain(18,-195)+.2,-195);rider.rotation.y=Math.PI;scene.add(rider);
 
-const state={speed:0,heading:0,mode:'SNOWBOARD',air:0,turn:0,wasJump:false};
+const state={speed:0,heading:Math.PI,mode:'SNOWBOARD',air:0,turn:0,wasJump:false};
 const keys=new Set();
 function setMode(){
  state.mode=state.mode==='SNOWBOARD'?'SKI':'SNOWBOARD';
  board.visible=state.mode==='SNOWBOARD';skiGroup.visible=state.mode==='SKI';
  document.querySelector('#mode').textContent=state.mode;
 }
-function resetRide(){rider.position.set(5,terrain(5,70)+.2,70);state.speed=0;state.heading=0;state.air=0;}
+function resetRide(){rider.position.set(18,terrain(18,-195)+.2,-195);state.speed=0;state.heading=Math.PI;state.air=0;}
 addEventListener('keydown',e=>{
  keys.add(e.code);
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
@@ -220,11 +220,16 @@ function frame(){
  const brake=keys.has('KeyS')||keys.has('ArrowDown');
  const left=keys.has('KeyA')||keys.has('ArrowLeft');
  const right=keys.has('KeyD')||keys.has('ArrowRight');
- state.speed=THREE.MathUtils.clamp(state.speed+(accel?22:0)-(brake?42:0)-state.speed*1.0,0,36);
+ const forwardX=Math.sin(state.heading),forwardZ=-Math.cos(state.heading);
+ const aheadHeight=terrain(rider.position.x+forwardX*3,rider.position.z+forwardZ*3);
+ const behindHeight=terrain(rider.position.x-forwardX*3,rider.position.z-forwardZ*3);
+ const gravity=THREE.MathUtils.clamp((behindHeight-aheadHeight)*.34,-5,8);
+ const disciplineBoost=state.mode==='SKI'?1.12:1;
+ state.speed=THREE.MathUtils.clamp(state.speed+(accel?18:0)+gravity*disciplineBoost-(brake?36:0)-state.speed*.42,0,state.mode==='SKI'?43:39);
  state.turn=(right?1:0)-(left?1:0);
  state.heading+=state.turn*dt*(.55+state.speed*.025);
- const dx=Math.sin(state.heading)*state.speed*dt;
- const dz=-Math.cos(state.heading)*state.speed*dt;
+ const dx=forwardX*state.speed*dt;
+ const dz=forwardZ*state.speed*dt;
  rider.position.x+=dx;rider.position.z+=dz;
  rider.position.x=THREE.MathUtils.clamp(rider.position.x,-280,280);
  rider.position.z=THREE.MathUtils.clamp(rider.position.z,-280,280);
@@ -239,7 +244,6 @@ function frame(){
  rider.rotation.x=Math.sin(clock.elapsedTime*10)*Math.min(state.speed/36,.2);
  board.rotation.y=0;
  skiGroup.rotation.y=0;
- const slopeX=(terrain(rider.position.x+1,rider.position.z)-terrain(rider.position.x-1,rider.position.z))*.5;
  const slopeZ=(terrain(rider.position.x,rider.position.z+1)-terrain(rider.position.x,rider.position.z-1))*.5;
  rider.rotation.x=THREE.MathUtils.clamp(-slopeZ*.12,-.28,.28)+Math.sin(clock.elapsedTime*10)*Math.min(state.speed/36,.12);
  const camOffset=new THREE.Vector3(Math.sin(state.heading)*10,7+state.speed*.07,Math.cos(state.heading)*15);
