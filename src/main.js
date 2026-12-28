@@ -273,7 +273,7 @@ for(const side of [-1,1]){
 }
 rider.position.set(18,terrain(18,-195)+.2,-195);rider.rotation.y=Math.PI;scene.add(rider);
 
-const state={speed:0,heading:Math.PI,mode:'SNOWBOARD',air:0,turn:0,wasJump:false};
+const state={speed:0,heading:Math.PI,mode:'SNOWBOARD',air:0,airVelocity:0,turn:0,wasJump:false};
 
 // Realistic CC0 rider models. The original procedural rider remains as a
 // reliable fallback if either remote GLB cannot be fetched.
@@ -316,7 +316,7 @@ function setMode(){
  fallbackRider.visible=!riderModels[state.mode==='SNOWBOARD'?'snowboard':'skier'];
  document.querySelector('#mode').textContent=state.mode;
 }
-function resetRide(){rider.position.set(18,terrain(18,-195)+.2,-195);state.speed=0;state.heading=Math.PI;state.air=0;}
+function resetRide(){rider.position.set(18,terrain(18,-195)+.2,-195);state.speed=0;state.heading=Math.PI;state.air=0;state.airVelocity=0;}
 addEventListener('keydown',e=>{
  keys.add(e.code);
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
@@ -346,7 +346,8 @@ function frame(){
  const gravity=THREE.MathUtils.clamp((behindHeight-aheadHeight)*.34,-5,8);
  const disciplineBoost=state.mode==='SKI'?1.12:1;
  state.speed=THREE.MathUtils.clamp(state.speed+(accel?18:0)+gravity*disciplineBoost-(brake?36:0)-state.speed*.42,0,state.mode==='SKI'?43:39);
- state.turn=(right?1:0)-(left?1:0);
+ const turnInput=(right?1:0)-(left?1:0);
+ state.turn=THREE.MathUtils.damp(state.turn,turnInput,7,dt);
  state.heading+=state.turn*dt*(.55+state.speed*.025);
  const dx=forwardX*state.speed*dt;
  const dz=forwardZ*state.speed*dt;
@@ -354,11 +355,15 @@ function frame(){
  rider.position.x=THREE.MathUtils.clamp(rider.position.x,-280,280);
  rider.position.z=THREE.MathUtils.clamp(rider.position.z,-280,280);
  const ground=terrain(rider.position.x,rider.position.z);
- rider.position.y=ground+.2+state.air;
  const jump=keys.has('Space');
- if(jump&&!state.wasJump&&state.air===0)state.air=2.0;
+ if(jump&&!state.wasJump&&state.air===0)state.airVelocity=8.2;
  state.wasJump=jump;
- if(state.air>0)state.air=Math.max(0,state.air-6.5*dt);
+ if(state.air>0||state.airVelocity>0){
+  state.airVelocity-=19.5*dt;
+  state.air=Math.max(0,state.air+state.airVelocity*dt);
+  if(state.air===0)state.airVelocity=0;
+ }
+ rider.position.y=ground+.2+state.air;
  rider.rotation.y=state.heading;
  rider.rotation.z=-state.turn*Math.min(state.speed/35,1)*.35;
  rider.rotation.x=Math.sin(clock.elapsedTime*10)*Math.min(state.speed/36,.2);
