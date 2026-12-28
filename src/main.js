@@ -273,6 +273,8 @@ for(const side of [-1,1]){
 }
 rider.position.set(18,terrain(18,-195)+.2,-195);rider.rotation.y=Math.PI;scene.add(rider);
 
+const state={speed:0,heading:Math.PI,mode:'SNOWBOARD',air:0,turn:0,wasJump:false};
+
 // Realistic CC0 rider models. The original procedural rider remains as a
 // reliable fallback if either remote GLB cannot be fetched.
 function loadRiderModel(kind,url){
@@ -305,7 +307,6 @@ function loadRiderModel(kind,url){
 loadRiderModel('snowboard','https://mint.gg/free-3d-models/download/snowboarder-character.glb');
 loadRiderModel('skier','https://mint.gg/free-3d-models/download/skier-character.glb');
 
-const state={speed:0,heading:Math.PI,mode:'SNOWBOARD',air:0,turn:0,wasJump:false};
 const keys=new Set();
 function setMode(){
  state.mode=state.mode==='SNOWBOARD'?'SKI':'SNOWBOARD';
