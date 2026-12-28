@@ -14,35 +14,9 @@
       "name": "Canvas exists",
       "pass": true,
       "detail": ""
-    },
-    {
-      "name": "WebGL context",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "HUD visible",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "C switches discipline",
-      "pass": false,
-      "detail": "Mode: SNOWBOARD"
-    },
-    {
-      "name": "W accelerates rider",
-      "pass": false,
-      "detail": "Speed: 0 km/h"
-    },
-    {
-      "name": "R reset key received",
-      "pass": true,
-      "detail": ""
     }
   ],
   "errors": [
-    "SYNTAX: [stdin]:635\nconst flakeStuck=new Uint8Array(flakeCount);\\nconst flakeSettleAge=new Float32Array(flakeCount);\n                                            ^\n\nSyntaxError: Invalid or unexpected token\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:201:5)\n    at Socket.emit (node:events:531:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)\n\nNode.js v22.24.0\n",
-    "PAGE: "
+    "TEST: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#play-button')\n    - locator resolved to <button id=\"play-button\" class=\"menu-play\">…</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:22:40"
   ]
 }
