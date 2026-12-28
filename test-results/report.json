@@ -14,9 +14,19 @@
       "name": "Canvas exists",
       "pass": true,
       "detail": ""
+    },
+    {
+      "name": "WebGL context",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "HUD visible",
+      "pass": false,
+      "detail": ""
     }
   ],
   "errors": [
-    "TEST: page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:19:16"
+    "TEST: page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:25:16"
   ]
 }
