@@ -202,6 +202,11 @@ for(let i=0;i<170;i++){
   const x=(rand()-.5)*440,z=(rand()-.5)*420;
   if(terrain(x,z)>15) addRock(x,z,.7+rand()*2.2);
 }
+// Put full-detail scenery where the rider and chase camera see it first.
+// The remaining forest and boulders use efficient instanced geometry.
+const nearSpawn=(a,b)=>Math.hypot(a.x-18,a.z+195)-Math.hypot(b.x-18,b.z+195);
+treePlacements.sort(nearSpawn);
+rockPlacements.sort(nearSpawn);
 
 // Low-detail fallback is used only if a remote CC0 model cannot be loaded.
 function addFallbackTree(x,z,scale=1) {
@@ -252,11 +257,11 @@ function addModelClones(url, placements, targetHeight, limit, onFallback) {
 }
 addModelClones(
   './assets/environment/pine/pine_sapling_small_1k.gltf',
-  treePlacements, 9.5, 8, addFallbackTree
+  treePlacements, 9.5, 28, addFallbackTree
 );
 addModelClones(
   './assets/environment/boulder/boulder_01_1k.gltf',
-  rockPlacements, 3.2, 18, addFallbackRock
+  rockPlacements, 3.2, 32, addFallbackRock
 );
 // Efficient distant forest: four instanced crown layers plus instanced trunks.
 function addInstancedForest(placements, detailedCount) {
@@ -279,8 +284,8 @@ function addInstancedRocks(placements,detailedCount) {
   distant.forEach((p,i)=>{const scale=p.s||1;dummy.position.set(p.x,terrain(p.x,p.z)+scale*.28,p.z);dummy.rotation.set(rand()*.3,rand()*Math.PI*2,rand()*.3);dummy.scale.set(1.35*scale,.65*scale,scale);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
   mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
 }
-addInstancedForest(treePlacements,8);
-addInstancedRocks(rockPlacements,18);
+addInstancedForest(treePlacements,28);
+addInstancedRocks(rockPlacements,32);
 
 // Distant jagged alpine skyline. Faceted rock buttresses and irregular
 // snow caps replace the repeated cone silhouettes of the early prototype.
