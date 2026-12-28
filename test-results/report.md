@@ -5,11 +5,6 @@ PASS — Main menu visible
 PASS — Canvas exists
 
 ## Browser errors
-- TEST: locator.click: Timeout 30000ms exceeded.
-Call log:
-  - waiting for locator('#play-button')
-    - locator resolved to <button id="play-button" class="menu-play">…</button>
-  - attempting click action
-    - waiting for element to be visible, enabled and stable
-
-    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:22:40
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- TEST: page.waitForFunction: Timeout 15000ms exceeded.
+    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:24:16
