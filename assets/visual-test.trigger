@@ -1,1 +1,1 @@
-Validate the alpine micro-detail variants and local detail asset loader.
+Validate expanded alpine detail families and current model-loader integration. 2026-12-28.
