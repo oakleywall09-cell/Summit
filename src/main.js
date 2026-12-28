@@ -261,7 +261,7 @@ function addModelClones(url, placements, targetHeight, limit, onFallback) {
       );
       instance.rotation.y=rand()*Math.PI*2;
       instance.traverse(node=>{
-        if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}
+        if(node.isMesh){node.castShadow=false;node.receiveShadow=true;}
       });
       scene.add(instance);
     }
@@ -271,9 +271,15 @@ function addModelClones(url, placements, targetHeight, limit, onFallback) {
     placements.slice(0,Math.min(limit,placements.length)).forEach(p=>onFallback(p.x,p.z,p.scale||p.s||1));
   });
 }
+// Use two distinct, locally bundled CC0 conifer models in the near and
+// mid-ground forest. Shared source geometry keeps clone memory overhead low.
 addModelClones(
   './assets/environment/pine/pine_sapling_small_1k.gltf',
-  treePlacements, 9.5, 28, addFallbackTree
+  treePlacements.slice(0,120), 7.8, 120, addFallbackTree
+);
+addModelClones(
+  './assets/environment/details/fir_sapling/fir_sapling_1k.gltf',
+  treePlacements.slice(120,220), 8.6, 100, addFallbackTree
 );
 addModelClones(
   './assets/environment/boulder/boulder_01_1k.gltf',
@@ -378,7 +384,7 @@ function addInstancedRocks(placements,detailedCount) {
   distant.forEach((p,i)=>{const scale=p.s||1;dummy.position.set(p.x,terrain(p.x,p.z)+scale*.28,p.z);dummy.rotation.set(rand()*.3,rand()*Math.PI*2,rand()*.3);dummy.scale.set(1.35*scale,.65*scale,scale);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
   mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
 }
-addInstancedForest(treePlacements,28);
+addInstancedForest(treePlacements,220);
 addInstancedRocks(rockPlacements,32);
 
  
