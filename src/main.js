@@ -190,6 +190,7 @@ scene.add(mountain);
 // Real CC0 environment assets. Model geometry/materials are shared by clones.
 const treePlacements = [];
 const rockPlacements = [];
+const bushPlacements = [];
 function addRock(x,z,s=1) { rockPlacements.push({x,z,s}); }
 function addTree(x,z,scale=1) { treePlacements.push({x,z,scale}); }
 
@@ -205,6 +206,13 @@ for(let i=0;i<170;i++){
   const x=(rand()-.5)*440,z=(rand()-.5)*420;
   if(terrain(x,z)>15) addRock(x,z,.7+rand()*2.2);
 }
+for(let i=0;i<310;i++){
+  const x=(rand()-.5)*470,z=(rand()-.5)*470;
+  const y=terrain(x,z);
+  const runCorridor=Math.abs(x-(z*.12+5))<10&&z<80;
+  if(y>5&&y<42&&!runCorridor)bushPlacements.push({x,z,scale:.55+rand()*.9});
+}
+
 // Put full-detail scenery where the rider and chase camera see it first.
 // The remaining forest and boulders use efficient instanced geometry.
 const nearSpawn=(a,b)=>Math.hypot(a.x-18,a.z+195)-Math.hypot(b.x-18,b.z+195);
@@ -273,7 +281,8 @@ function buildSnowDrifts(){
  const verts=[],normals=[],uv=[],indices=[];
  const obstacles=[
   ...treePlacements.map(p=>({x:p.x,z:p.z,r:1.0*(p.scale||1),h:.48*(p.scale||1)})),
-  ...rockPlacements.map(p=>({x:p.x,z:p.z,r:.95*(p.s||1),h:.34*(p.s||1)}))
+  ...rockPlacements.map(p=>({x:p.x,z:p.z,r:.95*(p.s||1),h:.34*(p.s||1)})),
+  ...bushPlacements.map(p=>({x:p.x,z:p.z,r:.85*p.scale,h:.38*p.scale}))
  ];
  const radial=10,rings=4;
  for(const o of obstacles){
@@ -316,6 +325,29 @@ function buildSnowDrifts(){
  drifts.receiveShadow=true;drifts.castShadow=true;scene.add(drifts);
 }
 buildSnowDrifts();
+
+function buildSnowBushes(){
+ const group=new THREE.Group();
+ const stemMat=new THREE.MeshStandardMaterial({color:0x34483c,roughness:.95});
+ const snowTip=new THREE.MeshPhysicalMaterial({color:0xeaf2f5,roughness:.78,clearcoat:.08});
+ for(const p of bushPlacements){
+  const g=new THREE.Group();g.position.set(p.x,terrain(p.x,p.z),p.z);g.scale.setScalar(p.scale);
+  for(let k=0;k<5;k++){
+   const a=k/5*Math.PI*2+rand()*.3,len=.65+rand()*.55;
+   const branch=new THREE.Mesh(new THREE.CylinderGeometry(.025,.055,len,5),stemMat);
+   branch.position.set(Math.cos(a)*.22,len*.36,Math.sin(a)*.22);
+   branch.rotation.z=Math.cos(a)*.72;branch.rotation.x=Math.sin(a)*.72;g.add(branch);
+   const cap=new THREE.Mesh(new THREE.SphereGeometry(.19+rand()*.12,7,5),snowTip);
+   cap.position.set(Math.cos(a)*.43,len*.65,Math.sin(a)*.43);cap.scale.y=.55;cap.castShadow=true;g.add(cap);
+  }
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(.36,8,6),snowTip);
+  crown.position.y=.52;crown.scale.set(1,.7,1);crown.castShadow=true;g.add(crown);
+  group.add(g);
+ }
+ scene.add(group);
+}
+buildSnowBushes();
+
 
 // Efficient distant forest: four instanced crown layers plus instanced trunks.
 function addInstancedForest(placements, detailedCount) {
