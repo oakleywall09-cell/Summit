@@ -7,3 +7,5 @@ Visual validation for alpine terrain and lighting art-direction pass, 2026-12-28
 Conifer forest model variety pass, 2026-12-28.
 
 Mobile controls and revised alpine presentation validation, 2026-12-28.
+
+Alpine lodge and touch-control presentation validation, 2026-12-28.
