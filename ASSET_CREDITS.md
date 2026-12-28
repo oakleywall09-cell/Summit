@@ -16,6 +16,20 @@ SUMMIT uses the following externally hosted 3D assets. They are loaded at runtim
 - Asset information and license: https://codexve.cn/en/asset/boulder-01/
 - The asset page identifies the model as CC0 and permits modification and redistribution.
 
+## Snowboarder Character
+- Source: Mint, Snowboarder Character.
+- License: CC0 1.0 Universal.
+- Runtime GLB: https://mint.gg/free-3d-models/download/snowboarder-character.glb
+- 19,490 triangles; 1.6 MB; static mesh with embedded textures (not rigged or animated).
+- Asset information and license: https://mint.gg/free-3d-models/snowboarder-character
+
+## Skier Character
+- Source: Mint, Skier Character.
+- License: CC0 1.0 Universal.
+- Runtime GLB: https://mint.gg/free-3d-models/download/skier-character.glb
+- 19,042 triangles; 1.5 MB; static mesh with embedded textures (not rigged or animated).
+- Asset information and license: https://mint.gg/free-3d-models/skier-character
+
 ## Notes
 - These models are downloaded by the browser from the asset host when the game loads. A working internet connection is required.
 - If a model fails to load, SUMMIT falls back to its lightweight procedural scenery.
