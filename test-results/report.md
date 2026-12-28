@@ -1,5 +1,8 @@
 # SUMMIT automated browser test
 
+PASS — 210 procedural detail variants (Variants: 210)
+PASS — CC0 detail manifest available (Manifest assets: 50)
+FAIL — CC0 detail models load (Loaded 0 of 50 bundled models)
 PASS — SUMMIT page title (SUMMIT — Mountain Freeride)
 PASS — Main menu visible
 PASS — Canvas exists
@@ -9,6 +12,19 @@ PASS — Canvas exists
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_branches_diff_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_branches_nor_gl_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_twigs_diff_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_branches_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_twigs_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_twigs_nor_gl_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/tree_stump_01_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/tree_stump_01_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/tree_stump_01_nor_gl_1k.jpg
@@ -16,23 +32,25 @@ PASS — Canvas exists
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_tree_trunk_02_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_tree_trunk_02_nor_gl_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_tree_trunk_02_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_tree_trunk_02_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/tree_stump_02_diff_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/tree_stump_02_nor_gl_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/tree_stump_02_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/tree_stump_02_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dry_branches_medium_01_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dry_branches_medium_01_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dry_branches_medium_01_nor_gl_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dry_branches_medium_01_diff_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
@@ -41,25 +59,24 @@ PASS — Canvas exists
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/pine_roots_a_arm_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/pine_roots_a_diff_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/pine_roots_a_nor_gl_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/pine_roots_b_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/pine_roots_b_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/pine_roots_b_nor_gl_1k.jpg
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/bark_debris_01_diff_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/bark_debris_01_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/bark_debris_01_arm_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/bark_debris_01_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/bark_debris_01_nor_gl_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_quiver_branch_02_diff_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_quiver_branch_02_nor_gl_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_quiver_branch_02_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_quiver_branch_02_diff_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_quiver_branch_02_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
@@ -70,66 +87,65 @@ PASS — Canvas exists
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_tree_trunk_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_tree_trunk_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_tree_trunk_nor_gl_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_tree_trunk_arm_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/root_cluster_01_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/root_cluster_01_diff_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/root_cluster_01_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/root_cluster_01_arm_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/single_root_nor_gl_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/single_root_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/single_root_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/single_root_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_quiver_branch_01_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_quiver_branch_01_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_quiver_branch_01_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dead_quiver_branch_01_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dry_quiver_leaf_arm_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dry_quiver_leaf_diff_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dry_quiver_leaf_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/dry_quiver_leaf_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/root_cluster_02_diff_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/root_cluster_02_nor_gl_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/root_cluster_02_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/root_cluster_02_nor_gl_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/weed_plant_02_diff_1k.jpg
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/weed_plant_02_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/weed_plant_02_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/weed_plant_02_arm_1k.jpg
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fern_02_diff_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fern_02_arm_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fern_02_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fern_02_arm_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/nettle_plant_diff_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/nettle_plant_nor_gl_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/nettle_plant_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/nettle_plant_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
@@ -141,84 +157,84 @@ PASS — Canvas exists
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_02_nor_gl_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_02_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_02_nor_gl_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_02_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/pine_sapling_small_bark_diff_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/pine_sapling_small_bark_nor_gl_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/pine_sapling_small_bark_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/pine_sapling_small_twig_diff_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/pine_sapling_small_twig_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/pine_sapling_small_twig_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_sorrel_01_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_sorrel_01_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_sorrel_01_nor_gl_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_sorrel_01_diff_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_09_diff_1k.jpg
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_09_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_09_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_moss_set_01_diff_1k.jpg
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_moss_set_01_rough_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_moss_set_01_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_moss_set_02_diff_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_moss_set_02_rough_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_moss_set_02_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/stone_01_diff_1k.jpg
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/stone_01_arm_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/stone_01_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/stone_01_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_05_arm_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_05_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_05_nor_gl_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_05_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_05_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_03_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_03_arm_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_03_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_04_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_04_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_04_nor_gl_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/shrub_04_arm_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/boulder_01_diff_1k.jpg
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/boulder_01_arm_1k.jpg
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/boulder_01_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
@@ -229,28 +245,28 @@ PASS — Canvas exists
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_02_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_03_nor_gl_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_03_diff_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_03_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_03_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_04_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_04_diff_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_04_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_04_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_06_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_06_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_06_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_06_diff_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulder_06_arm_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulders_01_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_boulders_01_arm_1k.jpg
@@ -259,10 +275,10 @@ PASS — Canvas exists
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_cliff_02_diff_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_cliff_02_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_cliff_02_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_cliff_02_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_cliff_02_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
@@ -274,15 +290,15 @@ PASS — Canvas exists
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_01_diff_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_01_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_01_nor_gl_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_01_arm_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_02_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_02_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_02_nor_gl_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_02_diff_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_02_arm_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
@@ -300,78 +316,78 @@ PASS — Canvas exists
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_05_diff_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_05_arm_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_05_nor_gl_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_05_arm_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_06_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_06_arm_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_06_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_06_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_07_diff_1k.jpg
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_07_arm_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moon_rock_07_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_cliff_01_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_cliff_01_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_cliff_01_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_cliff_01_nor_gl_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_face_01_arm_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_face_01_diff_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_face_01_nor_gl_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_face_01_diff_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_face_01_arm_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_face_02_diff_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_face_02_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_face_02_nor_gl_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_face_02_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/rock_face_02_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_branches_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_branches_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_branches_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_branches_arm_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_twigs_diff_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_twigs_arm_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_twigs_nor_gl_1k.jpg
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moss_01_diff_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moss_01_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_twigs_nor_gl_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_twigs_arm_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/fir_sapling_twigs_diff_1k.jpg
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moss_01_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moss_01_nor_gl_1k.jpg
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/moss_01_arm_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_rocks_01_diff_1k.jpg
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
-- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_rocks_01_nor_gl_1k.jpg
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_rocks_01_arm_1k.jpg
-- CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
+- CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_rocks_01_nor_gl_1k.jpg
 - CONSOLE: Failed to load resource: the server responded with a status of 404 (File not found)
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_stones_01_diff_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_stones_01_arm_1k.jpg
 - CONSOLE: THREE.GLTFLoader: Couldn't load texture textures/namaqualand_stones_01_nor_gl_1k.jpg
 - TEST: page.waitForFunction: Timeout 15000ms exceeded.
-    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:24:16
+    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:29:16
