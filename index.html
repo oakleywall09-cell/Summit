@@ -13,6 +13,19 @@
 <div class="hud"><div class="metric"><small>SPEED</small><strong id="speed">0</strong><em>KM/H</em></div><div class="divider"></div><div class="metric"><small>ELEVATION</small><strong id="elevation">0</strong><em>METRES</em></div><div class="divider"></div><div class="metric"><small>DISCIPLINE</small><strong class="mode" id="mode">SNOWBOARD</strong></div></div>
 <div class="bottom"><div class="hint">WASD <span>RIDE</span> &nbsp; SPACE <span>JUMP</span> &nbsp; C <span>SWITCH</span> &nbsp; R <span>RESET</span></div><div class="location">NORTH FACE <b>•</b> BACKCOUNTRY</div></div>
 <div class="crosshair"></div>
+<div id="touch-controls" aria-label="Touch riding controls">
+  <div class="touch-steer">
+    <button type="button" data-key="ArrowLeft" aria-label="Steer left">‹</button>
+    <button type="button" data-key="ArrowRight" aria-label="Steer right">›</button>
+  </div>
+  <div class="touch-action">
+    <button type="button" data-key="ArrowUp" aria-label="Accelerate">RIDE</button>
+    <button type="button" data-key="ArrowDown" aria-label="Brake">BRAKE</button>
+    <button type="button" data-key="Space" aria-label="Jump">JUMP</button>
+    <button type="button" id="touch-switch" aria-label="Switch ski or snowboard">SKI / BOARD</button>
+  </div>
+</div>
+
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module" src="./src/main.js"></script>
 </body></html>
