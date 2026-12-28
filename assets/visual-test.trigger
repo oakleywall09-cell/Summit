@@ -1,1 +1,1 @@
-Run module syntax diagnostics and full gameplay checks.
+Run full browser and gameplay validation after JavaScript newline repair.
