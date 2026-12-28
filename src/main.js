@@ -76,16 +76,50 @@ const pantsMat = mat(0x202a35, 0.8);
 const blackMat = mat(0x111820, 0.65);
 const helmetMat = mat(0xf0f3f4, 0.35);
 
+// Deterministic multi-scale alpine terrain. The mountain is built from several
+// connected massifs, knife-edge ridges, glacial bowls and carved drainage lines
+// rather than a single smooth Gaussian hill.
+const gauss = (x,z,cx,cz,sx,sz,power=1) =>
+  Math.exp(-Math.pow(Math.pow((x-cx)/sx,2)+Math.pow((z-cz)/sz,2),power));
+const hash2 = (ix,iz) => {
+  const n=Math.sin(ix*127.1+iz*311.7+19.19)*43758.5453123;
+  return n-Math.floor(n);
+};
+const valueNoise = (x,z,scale) => {
+  const fx=x/scale,fz=z/scale,ix=Math.floor(fx),iz=Math.floor(fz);
+  const tx=fx-ix,tz=fz-iz;
+  const sx=tx*tx*(3-2*tx),sz=tz*tz*(3-2*tz);
+  const a=hash2(ix,iz),b=hash2(ix+1,iz),c=hash2(ix,iz+1),d=hash2(ix+1,iz+1);
+  return THREE.MathUtils.lerp(THREE.MathUtils.lerp(a,b,sx),THREE.MathUtils.lerp(c,d,sx),sz)*2-1;
+};
 const terrain = (x,z) => {
-  const ridge = 48 * Math.exp(-((x+28)**2/15000 + (z+95)**2/22000));
-  const summit = 88 * Math.exp(-((x-18)**2/10500 + (z+210)**2/18500));
-  const shoulder = 32 * Math.exp(-((x-125)**2/26000 + (z+145)**2/30000));
-  const valley = -8 * Math.exp(-((x+15)**2/11000 + (z-15)**2/9000));
-  const undulation = 2.0*Math.sin(x*0.025)*Math.cos(z*0.021) + 1.1*Math.sin(z*0.052+x*0.017);
-  return Math.max(1.5, 3 + ridge + summit + shoulder + valley + undulation);
+  // Main summit and the broken ridgeline descending toward the resort.
+  const crown=91*gauss(x,z,18,-210,105,142,.82);
+  const westPeak=67*gauss(x,z,-118,-138,78,112,.88);
+  const eastPeak=76*gauss(x,z,142,-165,88,128,.84);
+  const farPeak=54*gauss(x,z,-8,-345,118,95,.9);
+  const southShoulder=32*gauss(x,z,28,-42,190,155,1);
+  // A narrow, elevated spine links the high peaks.
+  const spineDistance=Math.abs(x-(.47*(z+205)+18));
+  const spine=22*Math.exp(-(spineDistance*spineDistance)/1250)*
+    Math.exp(-Math.pow((z+205)/205,4));
+  // Broad glacial bowls and drainage cuts shape the skiable faces.
+  const westBowl=-15*gauss(x,z,-72,-92,66,72,.9);
+  const eastBowl=-18*gauss(x,z,91,-95,74,86,.9);
+  const centralGully=-8*gauss(x,z,8,-162,22,115,.9);
+  // Multi-octave ridged noise creates fractured rock and wind-carved snow.
+  const n1=valueNoise(x+valueNoise(x,z,95)*18,z,34);
+  const n2=valueNoise(x,z,13);
+  const n3=valueNoise(x,z,5.5);
+  const ridged=(1-Math.abs(n1))**2*5.5+(1-Math.abs(n2))**2*2.2;
+  const rough=n1*3.1+n2*1.7+n3*.48+ridged;
+  const edge=THREE.MathUtils.smoothstep(310-Math.max(Math.abs(x),Math.abs(z)),0,75);
+  const massif=crown+westPeak+eastPeak+farPeak+southShoulder+spine+
+    westBowl+eastBowl+centralGully;
+  return Math.max(1.5,2.2+massif*edge+rough*edge);
 };
 
-const size = 620, seg = 180;
+const size = 620, seg = 260;
 const positions = [], colors = [], uvs = [], indices = [];
 const color = new THREE.Color();
 for (let iz=0; iz<=seg; iz++) {
