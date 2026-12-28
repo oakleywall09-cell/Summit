@@ -222,6 +222,29 @@ addModelClones(
   './assets/environment/boulder/boulder_01_1k.gltf',
   rockPlacements, 3.2, 18, addFallbackRock
 );
+// Efficient distant forest: four instanced crown layers plus instanced trunks.
+function addInstancedForest(placements, detailedCount) {
+  const distant=placements.slice(detailedCount); if(!distant.length)return;
+  const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.3,2.4,6),trunkMat,distant.length);
+  const crowns=[0,1,2,3].map(i=>new THREE.InstancedMesh(new THREE.ConeGeometry(1.65-i*.28,3.4-i*.45,7),pineMats[i%3],distant.length));
+  const dummy=new THREE.Object3D();
+  distant.forEach((p,i)=>{
+    const scale=p.scale||1,y=terrain(p.x,p.z),rot=rand()*Math.PI*2;
+    dummy.position.set(p.x,y+1.2*scale,p.z);dummy.rotation.set(0,rot,0);dummy.scale.setScalar(scale);dummy.updateMatrix();trunk.setMatrixAt(i,dummy.matrix);
+    crowns.forEach((mesh,k)=>{dummy.position.set(p.x,y+(2.1+k*.82)*scale,p.z);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
+  });
+  trunk.castShadow=true;trunk.receiveShadow=true;scene.add(trunk);
+  crowns.forEach(mesh=>{mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);});
+}
+function addInstancedRocks(placements,detailedCount) {
+  const distant=placements.slice(detailedCount);if(!distant.length)return;
+  const mesh=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),rockMat,distant.length);
+  const dummy=new THREE.Object3D();
+  distant.forEach((p,i)=>{const scale=p.s||1;dummy.position.set(p.x,terrain(p.x,p.z)+scale*.28,p.z);dummy.rotation.set(rand()*.3,rand()*Math.PI*2,rand()*.3);dummy.scale.set(1.35*scale,.65*scale,scale);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
+  mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+}
+addInstancedForest(treePlacements,8);
+addInstancedRocks(rockPlacements,18);
 
 // Distant alpine peaks
 for(let i=0;i<18;i++){
