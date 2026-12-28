@@ -14,7 +14,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xb9d5e8);
 scene.fog = new THREE.FogExp2(0xb9d5e8, 0.0018);
 
-const camera = new THREE.PerspectiveCamera( sixty = 62, innerWidth / innerHeight, 0.1, 1800 );
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1800 );
 camera.position.set(0, 16, 28);
 
 const hemi = new THREE.HemisphereLight(0xd9edff, 0x5b6870, 2.0);
