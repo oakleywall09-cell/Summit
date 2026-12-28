@@ -47,7 +47,17 @@ jobs:
             echo "No new test output."
           else
             git commit -m "Save automated SUMMIT visual test results"
-            git push
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Could not publish test results after three attempts."
+                exit 1
+              fi
+              sleep 2
+            done
           fi
       - name: Upload screenshots as downloadable artifact
         if: always()
