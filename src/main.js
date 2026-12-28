@@ -469,6 +469,7 @@ function buildAlpineMicroDetails(){
    scene.add(mesh);made++;
   }
  }
+ window.__SUMMIT_DETAIL_VARIANTS__=made;
  console.info('SUMMIT procedural micro-detail variants:',made);
 }
 buildAlpineMicroDetails();
@@ -481,6 +482,7 @@ async function loadAlpineDetailLibrary(){
   if(!response.ok)throw new Error('Detail model manifest not present yet');
   const manifest=await response.json();
   const assets=(manifest.assets||[]).slice(0,100);
+  window.__SUMMIT_DETAIL_MODELS_TOTAL__=assets.length;
   const loader=new GLTFLoader();
   let loaded=0;
   for(const asset of assets){
@@ -512,6 +514,7 @@ async function loadAlpineDetailLibrary(){
    },undefined,error=>{console.warn('Detail asset skipped:',asset.slug,error);resolve();}));
    await p;
   }
+  window.__SUMMIT_DETAIL_MODELS_LOADED__=loaded;
   console.info('SUMMIT locally bundled CC0 detail models loaded:',loaded);
  }catch(error){console.info('SUMMIT detail library:',error.message);}
 }
