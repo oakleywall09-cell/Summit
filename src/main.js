@@ -704,7 +704,7 @@ function updateSnowfall(dt,windTime){
         const baseY=terrain(obstacle.x,obstacle.z);
         const height=y-baseY;
         const radius=obstacle.type==='tree'?1.75*scale:obstacle.type==='rock'?1.15*scale:.8*scale;
-        const minHeight=obstacle.type==='tree'?2*scale:obstacle.type==='rock'?.35*scale:.25*scale;
+        const minHeight=obstacle.type==='tree'?2*scale:obstacle.type==='rock' ? .35*scale : .25*scale;
         const maxHeight=obstacle.type==='tree'?9.2*scale:obstacle.type==='rock'?2.8*scale:1.05*scale;
         if(height>minHeight&&height<maxHeight&&dx*dx+dz*dz<radius*radius){
           flakeStuck[i]=1;flakeSettleAge[i]=0;
