@@ -42,6 +42,7 @@
     }
   ],
   "errors": [
-    "PAGE: Invalid or unexpected token"
+    "SYNTAX: [stdin]:635\nconst flakeStuck=new Uint8Array(flakeCount);\\nconst flakeSettleAge=new Float32Array(flakeCount);\n                                            ^\n\nSyntaxError: Invalid or unexpected token\n    at checkSyntax (node:internal/main/check_syntax:74:5)\n    at node:internal/main/check_syntax:45:5\n    at Socket.<anonymous> (node:internal/process/execution:201:5)\n    at Socket.emit (node:events:531:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)\n\nNode.js v22.24.0\n",
+    "PAGE: "
   ]
 }
