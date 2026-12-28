@@ -31,7 +31,7 @@ BAD_NAMES = ("chair", "table", "vehicle", "car", "building", "house", "interior"
              "furniture", "shelf", "ukulele", "picture", "pier", "mousetrap",
              "heater", "chest", "crutch", "bucket", "football", "potato",
              "potted", "tropical", "island_tree", "jacaranda", "anthurium",
-             "calathea", "pachira", "periwinkle", "quiver_tree")
+             "calathea", "pachira", "periwinkle", "quiver_tree", "fire_pit",\n             "planter", "picke_dirty", "grass_bermuda", "wild_rooibos", "iceplant")
 NATURE_NAMES = ("branch", "twig", "log", "stump", "trunk", "root", "bark",
                 "tree", "pine", "spruce", "fir", "rock", "stone", "boulder",
                 "pebble", "moss", "grass", "shrub", "bush", "fern", "weed",
