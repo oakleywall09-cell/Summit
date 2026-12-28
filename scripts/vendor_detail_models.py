@@ -27,8 +27,16 @@ KEYWORDS = {
     "forest": 6, "soil": 7, "dirt": 7, "mud": 8, "snow": 12,
     "ice": 12, "frost": 10, "crack": 4, "dry": 3, "dead": 7,
 }
-BAD = {"chair": -5, "table": -5, "vehicle": -8, "car": -8, "building": -8,
-       "house": -8, "interior": -8, "furniture": -8, "food": -8, "weapon": -20}
+BAD_NAMES = ("chair", "table", "vehicle", "car", "building", "house", "interior",
+             "furniture", "shelf", "ukulele", "picture", "pier", "mousetrap",
+             "heater", "chest", "crutch", "bucket", "football", "potato",
+             "potted", "tropical", "island_tree", "jacaranda", "anthurium",
+             "calathea", "pachira", "periwinkle", "quiver_tree")
+NATURE_NAMES = ("branch", "twig", "log", "stump", "trunk", "root", "bark",
+                "tree", "pine", "spruce", "fir", "rock", "stone", "boulder",
+                "pebble", "moss", "grass", "shrub", "bush", "fern", "weed",
+                "leaf", "leaves", "debris", "forest", "soil", "dirt", "mud",
+                "snow", "ice", "frost", "gravel", "plant", "cliff")
 
 session = requests.Session()
 session.headers.update(HEADERS)
