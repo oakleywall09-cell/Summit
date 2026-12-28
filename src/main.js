@@ -612,11 +612,37 @@ for(const p of liftPoints){
 // Small base lodge
 function lodge(x,z,s=1){
  const g=new THREE.Group();g.position.set(x,terrain(x,z),z);g.scale.setScalar(s);
- const body=new THREE.Mesh(new THREE.BoxGeometry(13,5,9),woodMat);body.position.y=2.5;body.castShadow=true;body.receiveShadow=true;g.add(body);
- const roof=new THREE.Mesh(new THREE.ConeGeometry(9,4,4),roofMat);roof.position.y=6.8;roof.rotation.y=Math.PI/4;roof.scale.set(1,.65,.8);roof.castShadow=true;g.add(roof);
- for(const xx of [-3.8,0,3.8]){
-  const w=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.5,.12),glassMat);w.position.set(xx,3.1,4.56);g.add(w);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(13,5,9),woodMat);
+ body.position.y=2.5;body.castShadow=true;body.receiveShadow=true;g.add(body);
+ const foundation=new THREE.Mesh(new THREE.BoxGeometry(13.5,.55,9.5),darkRock);
+ foundation.position.y=.28;foundation.castShadow=true;g.add(foundation);
+ // Two sloped roof planes form a proper alpine gable rather than a pyramid.
+ const roofA=new THREE.Mesh(new THREE.BoxGeometry(7.15,.32,10),roofMat);
+ roofA.position.set(-3.18,6.28,0);roofA.rotation.z=.37;roofA.castShadow=true;g.add(roofA);
+ const roofB=roofA.clone();roofB.position.x=3.18;roofB.rotation.z=-.37;g.add(roofB);
+ const ridge=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,10.25),darkRock);
+ ridge.position.set(0,7.55,0);ridge.castShadow=true;g.add(ridge);
+ const chimney=new THREE.Mesh(new THREE.BoxGeometry(1.05,3.2,1.1),rockMat);
+ chimney.position.set(-4.2,7.1,-2.6);chimney.castShadow=true;g.add(chimney);
+ const windowFrame=new THREE.MeshStandardMaterial({color:0x26343a,roughness:.72});
+ const windowGlass=new THREE.MeshStandardMaterial({color:0xffd99a,emissive:0xffa94f,emissiveIntensity:.28,roughness:.28});
+ for(const xx of [-4.0,0,4.0]){
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(2.15,1.8,.2),windowFrame);
+  frame.position.set(xx,3.15,4.58);g.add(frame);
+  const pane=new THREE.Mesh(new THREE.BoxGeometry(1.82,1.48,.08),windowGlass);
+  pane.position.set(xx,3.17,4.7);g.add(pane);
+  const mullion=new THREE.Mesh(new THREE.BoxGeometry(.09,1.5,.1),windowFrame);
+  mullion.position.set(xx,3.17,4.76);g.add(mullion);
  }
+ // Covered entry and timber posts establish a readable resort front.
+ const porchRoof=new THREE.Mesh(new THREE.BoxGeometry(5.2,.24,2.5),roofMat);
+ porchRoof.position.set(0,5.25,5.45);g.add(porchRoof);
+ for(const xx of [-2.2,2.2]){
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.22,3.2,.22),woodMat);
+  post.position.set(xx,3.55,6.25);post.castShadow=true;g.add(post);
+ }
+ const door=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.7,.14),darkRock);
+ door.position.set(0,1.9,4.66);g.add(door);
  scene.add(g);
 }
 lodge(-65,95,1.15);lodge(-82,112,.65);lodge(-48,111,.7);
