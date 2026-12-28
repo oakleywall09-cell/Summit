@@ -41,7 +41,9 @@ const alpineEnv=new THREE.CanvasTexture(envCanvas);
 alpineEnv.mapping=THREE.EquirectangularReflectionMapping;
 alpineEnv.colorSpace=THREE.SRGBColorSpace;
 scene.environment=alpineEnv;
-scene.environmentIntensity=.62;
+scene.environmentIntensity=.72;
+scene.background=alpineEnv;
+scene.backgroundIntensity=.82;
 
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1800 );
 camera.position.set(0, 16, 28);
@@ -280,13 +282,46 @@ function addInstancedRocks(placements,detailedCount) {
 addInstancedForest(treePlacements,8);
 addInstancedRocks(rockPlacements,18);
 
-// Distant alpine peaks
-for(let i=0;i<18;i++){
-  const a=i/18*Math.PI*2, d=470+rand()*80;
+// Distant jagged alpine skyline. Faceted rock buttresses and irregular
+// snow caps replace the repeated cone silhouettes of the early prototype.
+function makeDistantPeak(radius,height){
+  const levels=[0,.24,.52,.78,1], radii=[1,.79,.48,.22,0];
+  const sides=9,verts=[],cols=[],indices=[];
+  const stone=new THREE.Color(0x59666c),snow=new THREE.Color(0xeaf2f5);
+  const ringJitter=[];
+  for(let k=0;k<levels.length-1;k++){
+    ringJitter[k]=Array.from({length:sides},()=>.78+rand()*.42);
+  }
+  for(let k=0;k<levels.length;k++){
+    for(let j=0;j<sides;j++){
+      const a=j/sides*Math.PI*2;
+      const jitter=k===levels.length-1?0:ringJitter[k][j];
+      const rr=radius*radii[k]*jitter;
+      const y=height*levels[k]+(k===levels.length-1?0:(rand()-.5)*height*.045);
+      verts.push(Math.cos(a)*rr,y,Math.sin(a)*rr);
+      const snowline=.57+valueNoise(Math.cos(a)*radius,Math.sin(a)*radius,24)*.13;
+      const c=THREE.MathUtils.smoothstep(levels[k],snowline,.94);
+      const mixed=stone.clone().lerp(snow,c);
+      cols.push(mixed.r,mixed.g,mixed.b);
+    }
+  }
+  for(let k=0;k<levels.length-1;k++)for(let j=0;j<sides;j++){
+    const a=k*sides+j,b=k*sides+(j+1)%sides,c=(k+1)*sides+j,d=(k+1)*sides+(j+1)%sides;
+    indices.push(a,c,b,b,c,d);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+  geo.setIndex(indices);geo.computeVertexNormals();
+  return new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94,flatShading:true}));
+}
+for(let i=0;i<22;i++){
+  const a=i/22*Math.PI*2, d=470+rand()*95;
   const x=Math.cos(a)*d,z=Math.sin(a)*d;
-  const h=100+rand()*100,r=75+rand()*50;
-  const peak=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),snowMat);
-  peak.position.set(x,h*.35-12,z); peak.rotation.y=rand()*2; peak.castShadow=true; scene.add(peak);
+  const h=125+rand()*145,r=68+rand()*62;
+  const peak=makeDistantPeak(r,h);
+  peak.position.set(x,h*.16-10,z);peak.rotation.y=rand()*Math.PI*2;
+  peak.castShadow=true;peak.receiveShadow=true;scene.add(peak);
 }
 
 // Ski run markers and lift line
