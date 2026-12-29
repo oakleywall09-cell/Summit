@@ -111,6 +111,24 @@ const helmetMat = mat(0xf0f3f4, 0.35);
 // rather than a single smooth Gaussian hill.
 const gauss = (x,z,cx,cz,sx,sz,power=1) =>
   Math.exp(-Math.pow(Math.pow((x-cx)/sx,2)+Math.pow((z-cz)/sz,2),power));
+// Hand-authored ridge spines: control points define the skyline and the
+// shoulders between peaks, instead of relying on round procedural hill blobs.
+const authoredRidges = [
+ {height:25,width:13,points:[[-205,-285],[-162,-245],[-118,-204],[-72,-171],[-24,-151],[22,-145],[74,-163],[124,-201],[174,-247],[218,-291]]},
+ {height:17,width:10,points:[[-238,-155],[-194,-124],[-151,-91],[-116,-48],[-78,-8]]},
+ {height:19,width:11,points:[[240,-260],[204,-215],[174,-168],[151,-121],[128,-72],[112,-22]]},
+ {height:12,width:9,points:[[-155,-292],[-119,-257],[-88,-222],[-61,-184]]}
+];
+const ridgeDistance=(x,z,points)=>{
+ let best=Infinity;
+ for(let i=0;i<points.length-1;i++){
+  const a=points[i],b=points[i+1],dx=b[0]-a[0],dz=b[1]-a[1];
+  const t=THREE.MathUtils.clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz),0,1);
+  const px=a[0]+dx*t,pz=a[1]+dz*t;
+  best=Math.min(best,Math.hypot(x-px,z-pz));
+ }
+ return best;
+};
 const hash2 = (ix,iz) => {
   const n=Math.sin(ix*127.1+iz*311.7+19.19)*43758.5453123;
   return n-Math.floor(n);
@@ -149,9 +167,17 @@ const terrain = (x,z) => {
   const ridge2=(1-Math.abs(n2))**2;
   const rough=n1*2.4+n2*1.2+n3*.62+ridge1*7.2+ridge2*3.0;
   const edge=THREE.MathUtils.smoothstep(310-Math.max(Math.abs(x),Math.abs(z)),0,75);
-  const massif=crown+westPeak+eastPeak+farPeak+southShoulder+spine+
-    westBowl+eastBowl+centralGully;
-  return Math.max(1.5,2.2+massif*edge+rough*edge);
+  const sculptedRidges=authoredRidges.reduce((sum,r)=>{
+    const d=ridgeDistance(x,z,r.points);
+    return sum+r.height*Math.exp(-(d*d)/(r.width*r.width*1.8))*edge;
+  },0);
+  // Cirque headwalls and stepped rock bands create sharper alpine breaks.
+  const cirqueWest=10*Math.exp(-Math.pow((Math.hypot(x+72,z+93)-54)/8,2));
+  const cirqueEast=8*Math.exp(-Math.pow((Math.hypot(x-91,z+95)-62)/9,2));
+  const cliffBands=(Math.sin((x*.19+z*.11)+valueNoise(x,z,34)*2.4)>.82?1:0)*
+    Math.max(0,Math.min(1,(massif-25)/48))*2.2;
+  const massifTotal=massif+sculptedRidges+cirqueWest+cirqueEast+cliffBands;
+  return Math.max(1.5,2.2+massifTotal*edge+rough*edge);
 };
 
 const size = 620, seg = isTouchDevice ? 360 : 460;
@@ -453,19 +479,46 @@ function buildSnowBushes(){
 buildSnowBushes();
 
 
-// Efficient distant forest: four instanced crown layers plus instanced trunks.
+// Efficient but deliberately varied distant forest. Three silhouettes are
+// distributed by a stable placement hash: narrow alpine fir, layered spruce,
+// and wind-bent broad crown. Snow caps are separate instanced geometry.
 function addInstancedForest(placements, detailedCount) {
-  const distant=placements.slice(detailedCount); if(!distant.length)return;
-  const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.3,2.4,6),trunkMat,distant.length);
-  const crowns=[0,1,2,3].map(i=>new THREE.InstancedMesh(new THREE.ConeGeometry(1.65-i*.28,3.4-i*.45,7),pineMats[i%3],distant.length));
-  const dummy=new THREE.Object3D();
-  distant.forEach((p,i)=>{
-    const scale=p.scale||1,y=terrain(p.x,p.z),rot=rand()*Math.PI*2;
-    dummy.position.set(p.x,y+1.2*scale,p.z);dummy.rotation.set(0,rot,0);dummy.scale.setScalar(scale);dummy.updateMatrix();trunk.setMatrixAt(i,dummy.matrix);
-    crowns.forEach((mesh,k)=>{dummy.position.set(p.x,y+(2.1+k*.82)*scale,p.z);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
-  });
-  trunk.castShadow=true;trunk.receiveShadow=true;scene.add(trunk);
-  crowns.forEach(mesh=>{mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);});
+ const distant=placements.slice(detailedCount);if(!distant.length)return;
+ const dummy=new THREE.Object3D();
+ const trunkGeo=new THREE.CylinderGeometry(.12,.24,1,7);
+ const trunk=new THREE.InstancedMesh(trunkGeo,trunkMat,distant.length);
+ const species=[
+  {crown:new THREE.ConeGeometry(1,1,9),snow:new THREE.ConeGeometry(.78,.18,9),layers:4,spread:1.0,height:1.0,lean:.04},
+  {crown:new THREE.SphereGeometry(1,10,7),snow:new THREE.SphereGeometry(1,8,6),layers:3,spread:1.12,height:.82,lean:.10},
+  {crown:new THREE.ConeGeometry(1,1,7),snow:new THREE.SphereGeometry(1,8,5),layers:5,spread:.82,height:1.16,lean:.17}
+ ];
+ const batches=species.map(sp=>({
+  sp,
+  crowns:Array.from({length:sp.layers},(_,k)=>new THREE.InstancedMesh(sp.crown,
+   pineMats[(k+(sp.layers===3?1:0))%pineMats.length],distant.length)),
+  snow:Array.from({length:sp.layers},()=>new THREE.InstancedMesh(sp.snow,snowMat,distant.length))
+ }));
+ const counts=new Array(3).fill(0);
+ distant.forEach((p,i)=>{
+  const scale=(p.scale||1),y=terrain(p.x,p.z),rot=rand()*Math.PI*2;
+  const speciesIndex=Math.floor(hash2(Math.round(p.x*2),Math.round(p.z*2))*3);
+  const batch=batches[speciesIndex],sp=batch.sp,slot=counts[speciesIndex]++;
+  dummy.position.set(p.x,y+.5*scale,p.z);dummy.rotation.set(0,rot,0);dummy.scale.set(.9*scale,1.5*scale,.9*scale);dummy.updateMatrix();trunk.setMatrixAt(i,dummy.matrix);
+  for(let k=0;k<sp.layers;k++){
+   const t=k/(sp.layers-1||1),h=(2.0+t*5.2)*sp.height*scale;
+   const radius=(1.55-t*.20)*sp.spread*scale;
+   const crown=batch.crowns[k];
+   dummy.position.set(p.x+Math.sin(rot)*sp.lean*h*.12,y+h,p.z+Math.cos(rot)*sp.lean*h*.12);
+   dummy.rotation.set(sp.lean*.45,rot,0);dummy.scale.set(radius,1.65*scale*sp.height*(1-t*.22),radius);dummy.updateMatrix();crown.setMatrixAt(slot,dummy.matrix);
+   const cap=batch.snow[k];
+   dummy.position.y+=.78*scale;dummy.scale.set(radius*.62,.16*scale,radius*.62);dummy.updateMatrix();cap.setMatrixAt(slot,dummy.matrix);
+  }
+ });
+ trunk.count=distant.length;trunk.castShadow=true;trunk.receiveShadow=true;scene.add(trunk);
+ for(const batch of batches){
+  batch.crowns.forEach(mesh=>{mesh.count=counts[batches.indexOf(batch)];mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);});
+  batch.snow.forEach(mesh=>{mesh.count=counts[batches.indexOf(batch)];mesh.castShadow=false;mesh.receiveShadow=true;scene.add(mesh);});
+ }
 }
 function addInstancedRocks(placements,detailedCount) {
   const distant=placements.slice(detailedCount);if(!distant.length)return;
@@ -744,6 +797,7 @@ const rider=new THREE.Group();
 const fallbackRider=new THREE.Group();rider.add(fallbackRider);
 const riderModels={snowboard:null,skier:null};
 const riderMixers=[];
+const riderRigControllers=[];
 const fallbackArms=[],fallbackLegs=[];
 const board=new THREE.Mesh(new THREE.BoxGeometry(1.0,.12,3.2),orangeMat);board.position.y=.12;board.castShadow=true;fallbackRider.add(board);
 const skiGroup=new THREE.Group();fallbackRider.add(skiGroup);
@@ -761,8 +815,16 @@ const hips=new THREE.Mesh(new THREE.BoxGeometry(.72,.42,.5),pantsMat);hips.posit
 const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),helmetMat);head.position.set(0,2.55,-.05);head.castShadow=true;fallbackRider.add(head);
 const visor=new THREE.Mesh(new THREE.BoxGeometry(.53,.13,.12),blackMat);visor.position.set(0,2.58,.28);fallbackRider.add(visor);
 for(const side of [-1,1]){
- const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.75,4,8),pantsMat);leg.position.set(side*.24,.62,.08);leg.rotation.x=.25;fallbackRider.add(leg);fallbackLegs.push({mesh:leg,side});
- const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.72,4,8),jacketMat);arm.position.set(side*.52,1.72,.02);arm.rotation.z=side*.7;arm.rotation.x=.2;fallbackRider.add(arm);fallbackArms.push({mesh:arm,side});
+ const legPivot=new THREE.Group();legPivot.position.set(side*.24,1.02,.08);fallbackRider.add(legPivot);
+ const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.75,5,9),pantsMat);
+ leg.position.y=-.40;leg.castShadow=true;legPivot.add(leg);fallbackLegs.push({pivot:legPivot,side});
+ const boot=new THREE.Mesh(new THREE.BoxGeometry(.29,.22,.48),blackMat);
+ boot.position.set(0,-.82,.12);boot.castShadow=true;legPivot.add(boot);
+ const armPivot=new THREE.Group();armPivot.position.set(side*.48,2.03,.02);fallbackRider.add(armPivot);
+ const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.72,5,9),jacketMat);
+ arm.position.y=-.35;arm.castShadow=true;armPivot.add(arm);fallbackArms.push({pivot:armPivot,side});
+ const glove=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),blackMat);
+ glove.position.set(0,-.77,.04);armPivot.add(glove);
 }
 rider.position.set(18,terrain(18,-195)+.2,-195);rider.rotation.y=Math.PI;scene.add(rider);
 
@@ -785,8 +847,16 @@ function loadRiderModel(kind,url){
    -(bounds.min.z+bounds.max.z)*.5*scale
   );
   model.rotation.y=Math.PI;
+  const rigBones=[];
   model.traverse(node=>{
    if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}
+   if(node.isBone){
+    const name=node.name.toLowerCase();
+    const role=/forearm|upperarm|arm|hand/.test(name)?'arm':
+      /thigh|calf|leg|foot|ankle/.test(name)?'leg':
+      /spine|chest|torso/.test(name)?'spine':'other';
+    rigBones.push({bone:node,role,base:node.rotation.clone(),phase:hash2(node.id,kind.length)*Math.PI*2});
+   }
   });
   rider.add(model);
   riderModels[kind]=model;
@@ -795,6 +865,7 @@ function loadRiderModel(kind,url){
    gltf.animations.forEach(clip=>mixer.clipAction(clip).play());
    riderMixers.push(mixer);
   }
+  if(rigBones.length)riderRigControllers.push({kind,bones:rigBones});
   model.visible=state.mode===(kind==='snowboard'?'SNOWBOARD':'SKI');
   fallbackRider.visible=!riderModels[state.mode==='SNOWBOARD'?'snowboard':'skier'];
   console.info('SUMMIT loaded CC0 rider model:',kind);
@@ -1102,9 +1173,30 @@ function frame(){
  const carve=state.turn*Math.min(state.speed/28,1);
  fallbackRider.rotation.z=THREE.MathUtils.damp(fallbackRider.rotation.z,-carve*.27,8,dt);
  const movementCycle=clock.elapsedTime*(3.5+state.speed*.13);
- for(const joint of fallbackArms)joint.mesh.rotation.z=joint.side*.7-carve*.16+Math.sin(movementCycle+joint.side)*.035*Math.min(state.speed/12,1);
- for(const joint of fallbackLegs)joint.mesh.rotation.z=joint.side*.025+carve*.06;
+ for(const joint of fallbackArms){
+  joint.pivot.rotation.z=joint.side*(.48+Math.sin(movementCycle*.5+joint.side)*.045)-carve*.20;
+  joint.pivot.rotation.x=.12+Math.sin(movementCycle+joint.side)*.045*Math.min(state.speed/12,1);
+ }
+ for(const joint of fallbackLegs){
+  joint.pivot.rotation.z=joint.side*.035+carve*.075;
+  joint.pivot.rotation.x=.10+Math.sin(movementCycle+joint.side)*.035*Math.min(state.speed/10,1);
+ }
  for(const mixer of riderMixers)mixer.update(dt);
+ for(const rig of riderRigControllers){
+  if(rig.kind!==state.mode.toLowerCase())continue;
+  for(const item of rig.bones){
+   if(item.role==='arm'){
+    item.bone.rotation.x=item.base.x+Math.sin(movementCycle*.72+item.phase)*.10-carve*.12;
+    item.bone.rotation.z=item.base.z+carve*.18;
+   }else if(item.role==='leg'){
+    item.bone.rotation.x=item.base.x+Math.sin(movementCycle+item.phase)*.07+state.air*.025;
+    item.bone.rotation.z=item.base.z+carve*.08;
+   }else if(item.role==='spine'){
+    item.bone.rotation.z=item.base.z-carve*.10;
+    item.bone.rotation.x=item.base.x-state.air*.018;
+   }
+  }
+ }
  const activeModel=riderModels[state.mode==='SNOWBOARD'?'snowboard':'skier'];
  if(activeModel){
   const edgeLean=-carve*(state.mode==='SKI'?.27:.34);
