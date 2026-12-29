@@ -633,49 +633,70 @@ buildAlpineMicroDetails();
 async function loadAlpineDetailLibrary(){
  try{
   const response=await fetch('./assets/environment/details/manifest.json');
-  if(!response.ok)throw new Error('Detail model manifest not present yet');
+  if(!response.ok)throw new Error('CC0 detail manifest unavailable');
   const manifest=await response.json();
-  const assets=(manifest.assets||[]).slice(0,100);
+  const wanted=new Set([
+   'fir_sapling','pine_sapling_small',
+   'tree_stump_01','tree_stump_02','dead_tree_trunk','dead_tree_trunk_02',
+   'dry_branches_medium_01','pine_roots','root_cluster_01','root_cluster_02','single_root',
+   'fern_02','nettle_plant','shrub_01','shrub_02','shrub_03','shrub_04',
+   'rock_09','rock_07','rock_moss_set_01','rock_moss_set_02','stone_01','boulder_01',
+   'moss_01'
+  ]);
+  const assets=(manifest.assets||[]).filter(asset=>wanted.has(asset.slug));
+  window.__SUMMIT_DETAIL_ASSETS_TOTAL__=assets.length;
   window.__SUMMIT_DETAIL_MODELS_TOTAL__=assets.length;
   const loader=new GLTFLoader();
-  let loaded=0;
+  let loaded=0,loadedAssets=0;
   const loadOne=asset=>new Promise(resolve=>loader.load(asset.path,gltf=>{
    const source=gltf.scene;source.updateMatrixWorld(true);
    const bounds=new THREE.Box3().setFromObject(source);
    const size=bounds.getSize(new THREE.Vector3());
-   const height=Math.max(.01,size.y);
-   const words=(asset.name+' '+asset.category+' '+(asset.tags||[]).join(' ')).toLowerCase();
-   const target=/branch|twig|log|root|wood|stump/.test(words)?1.65:
-     /rock|stone|boulder|pebble/.test(words)?.85:
-     /grass|plant|shrub|bush|fern/.test(words)?.72:1.15;
-   const scale=target/height,instance=source.clone(true);
-   instance.scale.setScalar(scale);
-   let x=0,z=0,y=0,found=false;
-   for(let tries=0;tries<30;tries++){
-    x=(rand()-.5)*520;z=(rand()-.5)*520;y=terrain(x,z);
-    if(y>4&&y<66&&!(Math.abs(x-(z*.12+5))<12&&z<90)){found=true;break;}
-   }
-   if(found){
-    instance.position.set(x-(bounds.min.x+bounds.max.x)*.5*scale,
-      y-bounds.min.y*scale,z-(bounds.min.z+bounds.max.z)*.5*scale);
+   const tree=/fir_sapling|pine_sapling/.test(asset.slug);
+   const rock=/rock|stone|boulder/.test(asset.slug);
+   const shrub=/shrub|fern|nettle/.test(asset.slug);
+   const target=tree?7.2:rock?2.35:shrub?1.45:2.15;
+   const dimension=tree?Math.max(.01,size.y):Math.max(.01,size.x,size.y,size.z);
+   const scale=target/dimension;
+   const copies=tree?18:rock?5:shrub?7:4;
+   for(let n=0;n<copies;n++){
+    let x=0,z=0,y=0,found=false;
+    for(let tries=0;tries<35;tries++){
+     x=(rand()-.5)*510;z=(rand()-.5)*510;y=terrain(x,z);
+     const forestFloor=y>5&&y<39;
+     const mountainRock=y>18&&y<92;
+     const clearOfRun=!(Math.abs(x-(z*.12+5))<13&&z<95);
+     if(clearOfRun&&(tree||shrub?forestFloor:rock?mountainRock:forestFloor)){found=true;break;}
+    }
+    if(!found)continue;
+    const instance=source.clone(true);
+    instance.scale.setScalar(scale*(.78+rand()*.46));
+    instance.position.set(
+     x-(bounds.min.x+bounds.max.x)*.5*scale,
+     y-bounds.min.y*scale,
+     z-(bounds.min.z+bounds.max.z)*.5*scale
+    );
     instance.rotation.y=rand()*Math.PI*2;
+    if(!tree&&!shrub){instance.rotation.x+=(rand()-.5)*.16;instance.rotation.z+=(rand()-.5)*.13;}
     instance.traverse(node=>{if(node.isMesh){node.castShadow=false;node.receiveShadow=true;}});
     scene.add(instance);loaded++;
    }
+   loadedAssets++;
    resolve();
-  },undefined,error=>{console.warn('Detail asset skipped:',asset.slug,error);resolve();}));
-  // Small batches avoid a long serial waterfall without overwhelming phones.
-  for(let i=0;i<assets.length;i+=6){
-   await Promise.all(assets.slice(i,i+6).map(loadOne));
+  },undefined,error=>{console.warn('SUMMIT CC0 detail asset failed:',asset.slug,error);resolve();}));
+  for(let i=0;i<assets.length;i+=4){
+   await Promise.all(assets.slice(i,i+4).map(loadOne));
    window.__SUMMIT_DETAIL_MODELS_LOADED__=loaded;
+   window.__SUMMIT_DETAIL_ASSETS_LOADED__=loadedAssets;
   }
-  console.info('SUMMIT locally bundled CC0 detail models loaded:',loaded);
- }catch(error){console.info('SUMMIT detail library:',error.message);}
+  console.info('SUMMIT CC0 detail library loaded:',loadedAssets,'assets /',loaded,'placed models');
+ }catch(error){console.warn('SUMMIT CC0 detail library unavailable:',error.message);}
 }
-// The previous bulk manifest contained glTF files without their referenced .bin and texture files.
-// Keep the broken library disabled until the vendor pipeline bundles complete dependency folders.
+window.__SUMMIT_DETAIL_ASSETS_TOTAL__=0;
+window.__SUMMIT_DETAIL_ASSETS_LOADED__=0;
 window.__SUMMIT_DETAIL_MODELS_TOTAL__=0;
 window.__SUMMIT_DETAIL_MODELS_LOADED__=0;
+loadAlpineDetailLibrary();
 
 // Distant jagged alpine skyline. Faceted rock buttresses and irregular
 // snow caps replace the repeated cone silhouettes of the early prototype.
