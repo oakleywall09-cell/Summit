@@ -376,17 +376,17 @@ for (let i=0; i<104000; i++) {
   const v = Math.floor(190 + snowRand()*55);
   snowCtx.fillStyle = `rgba(${v},${v+Math.min(255-v,5)},${Math.min(255,v+8)},${0.10+snowRand()*.20})`;
   const r = .35 + snowRand()*1.15;
-  snowCtx.beginPath(); snowCtx.arc(snowRand()*1024,snowRand()*512,r,0,Math.PI*2); snowCtx.fill();
+  snowCtx.beginPath(); snowCtx.arc(snowRand()*1024,snowRand()*1024,r,0,Math.PI*2); snowCtx.fill();
 }
 // Fine wind-polished striations and shallow powder ripples, kept low contrast.
 for(let i=0;i<3500;i++){
- const x=snowRand()*512,y=snowRand()*512,len=5+snowRand()*34;
+ const x=snowRand()*1024,y=snowRand()*1024,len=10+snowRand()*68;
  snowCtx.strokeStyle=`rgba(255,255,255,${.025+snowRand()*.075})`;
  snowCtx.lineWidth=.35+snowRand()*.85;
  snowCtx.beginPath();snowCtx.moveTo(x,y);snowCtx.quadraticCurveTo(x+len*.48,y+(snowRand()-.5)*2,x+len,y+(snowRand()-.5)*3);snowCtx.stroke();
 }
 for(let i=0;i<1040;i++){
- const x=snowRand()*512,y=snowRand()*512;
+ const x=snowRand()*1024,y=snowRand()*1024;
  snowCtx.fillStyle=`rgba(111,139,151,${.018+snowRand()*.035})`;
  snowCtx.beginPath();snowCtx.ellipse(x,y,2+snowRand()*8,.45+snowRand()*.8,-.08,0,Math.PI*2);snowCtx.fill();
 }
