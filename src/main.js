@@ -866,6 +866,9 @@ function loadRiderModel(kind,url){
    riderMixers.push(mixer);
   }
   if(rigBones.length)riderRigControllers.push({kind,bones:rigBones});
+  window.__SUMMIT_RIDER_MODELS_LOADED__=(window.__SUMMIT_RIDER_MODELS_LOADED__||0)+1;
+  window.__SUMMIT_RIDER_BONES_LOADED__=(window.__SUMMIT_RIDER_BONES_LOADED__||0)+rigBones.length;
+  window.__SUMMIT_RIDER_CLIPS_LOADED__=(window.__SUMMIT_RIDER_CLIPS_LOADED__||0)+(gltf.animations?.length||0);
   model.visible=state.mode===(kind==='snowboard'?'SNOWBOARD':'SKI');
   fallbackRider.visible=!riderModels[state.mode==='SNOWBOARD'?'snowboard':'skier'];
   console.info('SUMMIT loaded CC0 rider model:',kind);
