@@ -961,7 +961,10 @@ function frame(){
  const behindHeight=terrain(rider.position.x-forwardX*3,rider.position.z-forwardZ*3);
  const gravity=THREE.MathUtils.clamp((behindHeight-aheadHeight)*.34,-5,8);
  const disciplineBoost=state.mode==='SKI'?1.12:1;
- state.speed=THREE.MathUtils.clamp(state.speed+(accel?18:0)+gravity*disciplineBoost-(brake?36:0)-state.speed*.42,0,state.mode==='SKI'?43:39);
+ // Integrate acceleration, slope gravity, braking and drag in seconds (frame-rate independent).
+ const acceleration=accel?18:0;
+ const braking=brake?36:0;
+ state.speed=THREE.MathUtils.clamp(state.speed+(acceleration+gravity*disciplineBoost-braking-state.speed*.42)*dt,0,state.mode==='SKI'?43:39);
  const turnInput=(right?1:0)-(left?1:0);
  state.turn=THREE.MathUtils.damp(state.turn,turnInput,7,dt);
  state.heading+=state.turn*dt*(.55+state.speed*.025);
