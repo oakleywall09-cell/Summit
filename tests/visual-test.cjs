@@ -26,10 +26,12 @@ const fs = require('fs');
     await page.screenshot({path:'test-results/01-main-menu.png',timeout:90000,animations:'disabled'});
     await page.locator('#play-button').dispatchEvent('click');
     await page.waitForFunction(()=>document.body.dataset.gameStarted==='true',null,{timeout:5000});
-    await page.waitForFunction(()=>{const e=document.querySelector('.hud');return e&&getComputedStyle(e).visibility!=='hidden'&&Number(getComputedStyle(e).opacity)>.95;},null,{timeout:5000});
+    await page.waitForTimeout(500);
+    const hudState=await page.locator('.hud').evaluate(el=>({visibility:getComputedStyle(el).visibility,opacity:getComputedStyle(el).opacity,menuOpen:document.body.classList.contains('menu-open')}));
+    check('HUD visible',hudState.visibility!=='hidden'&&Number(hudState.opacity)>.95&&!hudState.menuOpen,JSON.stringify(hudState));
     const gl=await page.locator('#game').evaluate(c=>!!(c.getContext('webgl2')||c.getContext('webgl')));
     check('WebGL context',gl);
-    check('HUD visible',await page.locator('.hud').evaluate(el=>getComputedStyle(el).visibility!=='hidden'&&Number(getComputedStyle(el).opacity)>.95));
+    
     await page.screenshot({path:'test-results/02-gameplay-snowboard.png',timeout:90000,animations:'disabled'});
     await page.keyboard.press('c');
     await page.waitForTimeout(1200);
