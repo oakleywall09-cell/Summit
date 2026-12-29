@@ -206,6 +206,8 @@ for(let i=0;i<13;i++){
  sprite.userData={baseX:x,baseY:sprite.position.y,baseZ:z,phase:mistRand()*Math.PI*2,drift:.35+mistRand()*.55};
  scene.add(sprite);valleyMist.push(sprite);
 }
+window.__SUMMIT_VALLEY_MIST_COUNT__=valleyMist.length;
+window.__SUMMIT_DYNAMIC_SHADOWS__=true;
 
 const size = 620, seg = isTouchDevice ? 360 : 460;
 const positions = [], colors = [], uvs = [], indices = [];
@@ -1043,6 +1045,7 @@ trackGeometry.setDrawRange(0,0);
 const trackMaterial=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1,metalness:0,side:THREE.DoubleSide,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-1});
 const trackMesh=new THREE.Mesh(trackGeometry,trackMaterial);
 trackMesh.frustumCulled=false;trackMesh.renderOrder=1;scene.add(trackMesh);
+window.__SUMMIT_TRACK_RIBBON_READY__=true;
 const trackEntries=[];
 const trackEdgeTint=new THREE.Color(0xd7e3e8);
 const trackCoreTint=new THREE.Color(0xaebfc8);
