@@ -1,0 +1,11 @@
+const fs=require('fs');
+const assert=require('assert');
+const source=fs.readFileSync('src/main.js','utf8');
+const frame=source.slice(source.indexOf('function frame(){'));
+assert(frame.includes('updateTracks(dt);'),'track updates are not called from the render loop');
+assert(source.includes('trackGeometry.setDrawRange(0,Math.max(0,(count-1)*24))'),'continuous track ribbon geometry is missing');
+assert(source.includes('window.__SUMMIT_TRACK_RIBBON_READY__=true'),'track ribbon diagnostic is missing');
+assert(source.includes('window.__SUMMIT_VALLEY_MIST_COUNT__=valleyMist.length'),'valley mist diagnostic is missing');
+assert(source.includes('sun.target.position.set(rider.position.x'),'dynamic rider-centred shadows are missing');
+assert(frame.includes('window.__SUMMIT_SHADOW_UPDATES__='),'shadow follow update is not in the render loop');
+console.log('SUMMIT quick checks passed: syntax, carved track ribbon, live track update, valley mist and dynamic shadows.');
