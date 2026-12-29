@@ -13,8 +13,11 @@ const fs = require('fs');
   page.on('console',m=>{if(m.type()==='error')errors.push('CONSOLE: '+m.text())});
   page.on('requestfailed',r=>errors.push('REQUEST: '+r.url()+' '+r.failure()?.errorText));
   try {
-    await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle',timeout:90000});
-    await page.waitForTimeout(10000);
+    await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:30000});
+    await page.waitForFunction(()=>window.__SUMMIT_TRACK_RIBBON_READY__===true&&window.__SUMMIT_VALLEY_MIST_COUNT__>=10,null,{timeout:20000});
+    check('Continuous carved snow ribbons',await page.evaluate(()=>window.__SUMMIT_TRACK_RIBBON_READY__===true));
+    check('Layered alpine valley mist',await page.evaluate(()=>window.__SUMMIT_VALLEY_MIST_COUNT__>=10),'Mist volumes: '+await page.evaluate(()=>window.__SUMMIT_VALLEY_MIST_COUNT__));
+    check('Rider-centred dynamic shadows',await page.evaluate(()=>window.__SUMMIT_DYNAMIC_SHADOWS__===true));
     check('210 procedural detail variants',await page.evaluate(()=>window.__SUMMIT_DETAIL_VARIANTS__===210),'Variants: '+await page.evaluate(()=>window.__SUMMIT_DETAIL_VARIANTS__));
     await page.waitForFunction(()=>window.__SUMMIT_PRIMARY_MODELS_LOADED__>=252,null,{timeout:90000});
     const loadedModels=await page.evaluate(()=>window.__SUMMIT_PRIMARY_MODELS_LOADED__);
