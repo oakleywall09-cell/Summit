@@ -1202,9 +1202,14 @@ function respawnFlake(i,origin){
   flakeStuck[i]=0;
 }
 function updateSnowfall(dt,windTime){
-  const windX=1.05+Math.sin(windTime*.19)*.72;
-  const windZ=.32+Math.cos(windTime*.14)*.55;
   const origin=rider.position;
+  // Broad, slow-moving gust fronts cross the mountain instead of pushing every
+  // flake at a constant angle. A small local phase shift keeps the gust edge
+  // from reading as one synchronized particle wave.
+  const gustEnvelope=Math.pow(Math.max(0,Math.sin(windTime*.27+origin.x*.008+origin.z*.006)),2);
+  const gustDirection=Math.sin(windTime*.09+origin.z*.003);
+  const windX=1.05+Math.sin(windTime*.19)*.72+gustEnvelope*(.75+gustDirection*.45);
+  const windZ=.32+Math.cos(windTime*.14)*.55+gustEnvelope*(.45+Math.cos(windTime*.18)*.25);
   for(let i=0;i<flakeCount;i++){
     if(flakeStuck[i]){
       flakeSettleAge[i]+=dt;
@@ -1212,8 +1217,10 @@ function updateSnowfall(dt,windTime){
       continue;
     }
     const j=i*3;
-    flakeVelocity[j]=THREE.MathUtils.damp(flakeVelocity[j],windX+Math.sin(windTime*1.8+i*.07)*.35,1.1,dt);
-    flakeVelocity[j+2]=THREE.MathUtils.damp(flakeVelocity[j+2],windZ+Math.cos(windTime*1.4+i*.05)*.28,1.1,dt);
+    const flakePhase=i*.071;
+    flakeVelocity[j]=THREE.MathUtils.damp(flakeVelocity[j],windX+Math.sin(windTime*1.8+flakePhase)*(.35+gustEnvelope*.24),1.1,dt);
+    flakeVelocity[j+1]=THREE.MathUtils.damp(flakeVelocity[j+1],-1.7+Math.sin(windTime*1.35+flakePhase)*.55+gustEnvelope*(.35+Math.sin(flakePhase*.7)*.3),.85,dt);
+    flakeVelocity[j+2]=THREE.MathUtils.damp(flakeVelocity[j+2],windZ+Math.cos(windTime*1.4+i*.05)*(.28+gustEnvelope*.18),1.1,dt);
     flakePositions[j]+=flakeVelocity[j]*dt;
     flakePositions[j+1]+=flakeVelocity[j+1]*dt;
     flakePositions[j+2]+=flakeVelocity[j+2]*dt;
