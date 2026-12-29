@@ -3,7 +3,7 @@ const fs = require('fs');
 (async () => {
   fs.mkdirSync('test-results', { recursive: true });
   const browser = await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader']});
-  const page = await browser.newPage({viewport:{width:720,height:540},deviceScaleFactor:1});
+  const page = await browser.newPage({viewport:{width:960,height:640},deviceScaleFactor:1});
   const errors = [];
   const { execFileSync } = require('child_process');
   try { execFileSync('node',['--input-type=module','--check'],{input:fs.readFileSync('src/main.js','utf8'),stdio:['pipe','pipe','pipe']}); } catch(e) { errors.push('SYNTAX: '+e.stderr.toString()); }
