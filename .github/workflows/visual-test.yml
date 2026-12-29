@@ -6,6 +6,10 @@ on:
     branches: [main]
     paths:
       - "assets/visual-test.trigger"
+      - "src/main.js"
+      - "src/style.css"
+      - "index.html"
+      - "tests/visual-test.cjs"
 
 permissions:
   contents: write
