@@ -8,5 +8,9 @@ PASS — Main menu visible
 PASS — Canvas exists
 
 ## Browser errors
-- TEST: page.waitForFunction: Timeout 15000ms exceeded.
-    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:28:16
+- TEST: locator.evaluate: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#play-button')
+    - locator resolved to visible <button id="play-button" class="menu-play">…</button>
+
+    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:27:40

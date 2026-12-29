@@ -32,6 +32,6 @@
     }
   ],
   "errors": [
-    "TEST: page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:28:16"
+    "TEST: locator.evaluate: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#play-button')\n    - locator resolved to visible <button id=\"play-button\" class=\"menu-play\">…</button>\n\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:27:40"
   ]
 }
