@@ -32,6 +32,6 @@
     }
   ],
   "errors": [
-    "TEST: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#play-button')\n    - locator resolved to <button id=\"play-button\" class=\"menu-play\">…</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:27:40"
+    "TEST: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#play-button')\n    - locator resolved to <button id=\"play-button\" class=\"menu-play\">…</button>\n  - attempting click action\n    - scrolling into view if needed\n\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:27:40"
   ]
 }

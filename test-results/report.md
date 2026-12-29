@@ -13,6 +13,6 @@ Call log:
   - waiting for locator('#play-button')
     - locator resolved to <button id="play-button" class="menu-play">…</button>
   - attempting click action
-    - waiting for element to be visible, enabled and stable
+    - scrolling into view if needed
 
     at /home/runner/work/Summit/Summit/tests/visual-test.cjs:27:40
