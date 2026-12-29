@@ -180,6 +180,31 @@ const terrain = (x,z) => {
   return Math.max(1.5,2.2+massifTotal*edge+rough*edge);
 };
 
+// Soft, layered valley mist adds depth between the foreground forest and
+// distant ridges. Low-opacity camera-facing volumes drift slowly with wind.
+const mistCanvas=document.createElement('canvas');
+mistCanvas.width=mistCanvas.height=256;
+const mistCtx=mistCanvas.getContext('2d');
+const mistGradient=mistCtx.createRadialGradient(128,128,8,128,128,124);
+mistGradient.addColorStop(0,'rgba(225,239,246,.42)');
+mistGradient.addColorStop(.34,'rgba(214,231,240,.24)');
+mistGradient.addColorStop(.72,'rgba(202,222,233,.075)');
+mistGradient.addColorStop(1,'rgba(202,222,233,0)');
+mistCtx.fillStyle=mistGradient;mistCtx.fillRect(0,0,256,256);
+const mistTexture=new THREE.CanvasTexture(mistCanvas);
+const mistMaterial=new THREE.SpriteMaterial({map:mistTexture,color:0xe5f0f5,transparent:true,opacity:.48,depthWrite:false,blending:THREE.NormalBlending});
+const valleyMist=[];
+for(let i=0;i<13;i++){
+ const x=(rand()-.5)*340,z=-160+rand()*265;
+ const sprite=new THREE.Sprite(mistMaterial);
+ sprite.position.set(x,terrain(x,z)+5+rand()*8,z);
+ const scale=55+rand()*65;
+ sprite.scale.set(scale,scale*.30,1);
+ sprite.material=mistMaterial;
+ sprite.userData={baseX:x,baseY:sprite.position.y,baseZ:z,phase:rand()*Math.PI*2,drift:.35+rand()*.55};
+ scene.add(sprite);valleyMist.push(sprite);
+}
+
 const size = 620, seg = isTouchDevice ? 360 : 460;
 const positions = [], colors = [], uvs = [], indices = [];
 const color = new THREE.Color();
@@ -1335,6 +1360,17 @@ function frame(){
  const camDistance=14+Math.min(state.speed,42)*.075;
  const camHeight=7.2+state.speed*.065+Math.max(0,slopeZ)*.18;
  const camOffset=new THREE.Vector3(Math.sin(state.heading)*camDistance,camHeight,Math.cos(state.heading)*camDistance);
+ // Keep the high-resolution directional shadow frustum centred on the rider
+ // instead of wasting most of its texels on distant terrain.
+ sun.target.position.set(rider.position.x,rider.position.y-2,rider.position.z-70);
+ sun.position.set(rider.position.x-180,rider.position.y+260,rider.position.z+120);
+ sun.target.updateMatrixWorld();
+ for(const mist of valleyMist){
+  const drift=clock.elapsedTime*mist.userData.drift+mist.userData.phase;
+  mist.position.x=mist.userData.baseX+Math.sin(drift)*5;
+  mist.position.y=mist.userData.baseY+Math.sin(drift*.7)*.8;
+  mist.position.z=mist.userData.baseZ+Math.cos(drift*.55)*3;
+ }
  target.copy(rider.position).add(new THREE.Vector3(forwardX*lookAhead,1.15+state.air*.12,forwardZ*lookAhead));
  follow.copy(rider.position).add(camOffset);
  camera.position.lerp(follow,1-Math.pow(.0008,dt));
