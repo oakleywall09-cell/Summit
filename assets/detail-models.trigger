@@ -1,1 +1,1 @@
-Build and vendor the curated CC0 alpine micro-detail model library. Retry 2026-12-28.
+SUMMIT CC0 environment asset refresh — complete GLTF buffers and textures. 2026-12-28.
