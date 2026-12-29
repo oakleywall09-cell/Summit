@@ -184,6 +184,10 @@ if(!isTouchDevice){
 
 const hemi = new THREE.HemisphereLight(0xdceafa, 0x53616a, 1.32);
 scene.add(hemi);
+// Cool alpine sky-fill lifts the shaded faces without flattening the warm sun key.
+const alpineFill=new THREE.DirectionalLight(0xc8def0,.42);
+alpineFill.position.set(175,95,-205);
+scene.add(alpineFill);
 const sun = new THREE.DirectionalLight(0xffedcf, 3.15);
 sun.position.set(-180, 260, 120);
 sun.castShadow = true;
