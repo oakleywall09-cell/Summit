@@ -266,6 +266,7 @@ function addModelClones(url, placements, targetHeight, limit, onFallback) {
       });
       scene.add(instance);
     }
+    window.__SUMMIT_PRIMARY_MODELS_LOADED__=(window.__SUMMIT_PRIMARY_MODELS_LOADED__||0)+count;
     console.info(`SUMMIT loaded ${count} CC0 models:`,url);
   },undefined,error=>{
     console.warn('SUMMIT model load failed; using fallback geometry:',url,error);
@@ -279,7 +280,7 @@ addModelClones(
   treePlacements.slice(0,120), 7.8, 120, addFallbackTree
 );
 addModelClones(
-  './assets/environment/details/fir_sapling/fir_sapling_1k.gltf',
+  './assets/environment/pine/pine_sapling_small_1k.gltf',
   treePlacements.slice(120,220), 8.6, 100, addFallbackTree
 );
 addModelClones(
@@ -530,7 +531,10 @@ async function loadAlpineDetailLibrary(){
   console.info('SUMMIT locally bundled CC0 detail models loaded:',loaded);
  }catch(error){console.info('SUMMIT detail library:',error.message);}
 }
-loadAlpineDetailLibrary();
+// The previous bulk manifest contained glTF files without their referenced .bin and texture files.
+// Keep the broken library disabled until the vendor pipeline bundles complete dependency folders.
+window.__SUMMIT_DETAIL_MODELS_TOTAL__=0;
+window.__SUMMIT_DETAIL_MODELS_LOADED__=0;
 
 // Distant jagged alpine skyline. Faceted rock buttresses and irregular
 // snow caps replace the repeated cone silhouettes of the early prototype.
