@@ -16,5 +16,10 @@ assert(source.includes('for(const cloud of alpineClouds)'),'cloud layers are not
 assert(source.includes('float summitSastrugi = sin('),'wind-carved snow shader detail is missing');
 assert(source.includes('for(let i=0;i<1150;i++)'),'fine snow sastrugi texture is missing');
 assert(source.includes('for(let i=0;i<1450;i++)'),'snow crystal flecks are missing');
+assert(source.includes("import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/SSAOPass.js'"),'screen-space ambient occlusion pass is missing');
+assert(source.includes('summitSsao.kernelRadius=15'),'SSAO contact-depth quality settings are missing');
+assert(source.includes('new UnrealBloomPass('),'restrained highlight bloom is missing');
+assert(source.includes('if(postComposer)postComposer.render();else renderer.render(scene,camera);'),'desktop cinematic pipeline is not used by the render loop');
+assert(source.includes('window.__SUMMIT_POST_PROCESSING__={ssao:true,bloom:true}'),'post-processing diagnostic is missing');
 assert(frame.includes('riderShadow.position.set(rider.position.x,ground+.025,rider.position.z)'),'athlete contact shadow does not follow terrain');
 console.log('SUMMIT quick checks passed: syntax, carved track ribbon, live track update, valley mist, dynamic shadows and athlete contact shadow.');
