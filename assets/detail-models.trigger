@@ -1,1 +1,1 @@
-SUMMIT CC0 environment asset refresh — complete GLTF buffers and textures. 2026-12-28.
+Refresh complete CC0 glTF models including every referenced buffer and texture; verify dependency integrity.
