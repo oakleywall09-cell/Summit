@@ -995,53 +995,83 @@ function emitSnowSpray(position,side,sideways,backward){
  );
 }
 
-// Persistent paired edge grooves are instanced into one draw call.
-// Their subtle blue-white tint fades back into the surrounding snow.
-const trackCapacity=440;
-const trackGeometry=new THREE.BoxGeometry(.075,.018,.82);
-const trackMaterial=new THREE.MeshStandardMaterial({
- color:0xffffff,roughness:.94,vertexColors:true
-});
-const trackMesh=new THREE.InstancedMesh(trackGeometry,trackMaterial,trackCapacity);
-trackMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-trackMesh.count=0;trackMesh.frustumCulled=false;scene.add(trackMesh);
+// Continuous twin ski/board-edge ribbons. Each groove is a shallow
+// three-point snow depression: raised shoulders, a compressed darker centre,
+// and a slow colour fade as fresh snowfall softens the track.
+const trackCapacity=520,trackVertsPerSample=6;
+const trackGeometry=new THREE.BufferGeometry();
+const trackPositions=new Float32Array(trackCapacity*trackVertsPerSample*3);
+const trackColors=new Float32Array(trackPositions.length);
+const trackIndices=[];
+for(let i=0;i<trackCapacity-1;i++){
+ for(const lane of [0,1]){
+  const base=i*trackVertsPerSample+lane*3,next=base+trackVertsPerSample;
+  trackIndices.push(base,next,base+1,base+1,next,next+1,base+1,next+1,base+2,base+2,next+1,next+2);
+ }
+}
+trackGeometry.setAttribute('position',new THREE.BufferAttribute(trackPositions,3).setUsage(THREE.DynamicDrawUsage));
+trackGeometry.setAttribute('color',new THREE.BufferAttribute(trackColors,3).setUsage(THREE.DynamicDrawUsage));
+trackGeometry.setIndex(trackIndices);
+trackGeometry.setDrawRange(0,0);
+const trackMaterial=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1,metalness:0,side:THREE.DoubleSide,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-1});
+const trackMesh=new THREE.Mesh(trackGeometry,trackMaterial);
+trackMesh.frustumCulled=false;trackMesh.renderOrder=1;scene.add(trackMesh);
 const trackEntries=[];
-const trackDummy=new THREE.Object3D();
-const trackTint=new THREE.Color(0xb4cbd5);
+const trackEdgeTint=new THREE.Color(0xd7e3e8);
+const trackCoreTint=new THREE.Color(0xaebfc8);
 const snowTint=new THREE.Color(0xeaf2f5);
-let trackClock=0,trackCursor=0;
+let trackClock=0;
+function rebuildTrackRibbon(){
+ const count=trackEntries.length;
+ for(let i=0;i<count;i++){
+  const entry=trackEntries[i],fade=THREE.MathUtils.clamp(entry.age/105,0,1);
+  const core=trackCoreTint.clone().lerp(snowTint,fade);
+  const edge=trackEdgeTint.clone().lerp(snowTint,fade);
+  for(let lane=0;lane<2;lane++){
+   const base=(i*trackVertsPerSample+lane*3)*3;
+   const points=entry.points[lane];
+   for(let k=0;k<3;k++){
+    const p=points[k],idx=base+k*3;
+    trackPositions[idx]=p.x;trackPositions[idx+1]=p.y;trackPositions[idx+2]=p.z;
+    const tint=k===1?core:edge;
+    trackColors[idx]=tint.r;trackColors[idx+1]=tint.g;trackColors[idx+2]=tint.b;
+   }
+  }
+ }
+ trackGeometry.attributes.position.needsUpdate=true;
+ trackGeometry.attributes.color.needsUpdate=true;
+ trackGeometry.setDrawRange(0,Math.max(0,(count-1)*24));
+ trackGeometry.computeBoundingSphere();
+}
 function addTrackSegment(){
  const heading=state.heading;
  const sideX=Math.cos(heading),sideZ=Math.sin(heading);
  const backX=-Math.sin(heading),backZ=Math.cos(heading);
- const x=rider.position.x+backX*.8,z=rider.position.z+backZ*.8;
- for(const offset of [-.27,.27]){
+ const x=rider.position.x+backX*.85,z=rider.position.z+backZ*.85;
+ const lanes=[];
+ for(const offset of [-.31,.31]){
   const px=x+sideX*offset,pz=z+sideZ*offset;
-  const index=trackCursor++%trackCapacity;
-  trackDummy.position.set(px,terrain(px,pz)+.012,pz);
-  trackDummy.rotation.set(0,heading,0);trackDummy.scale.set(1,1,1);
-  trackDummy.updateMatrix();trackMesh.setMatrixAt(index,trackDummy.matrix);
-  trackMesh.setColorAt(index,trackTint);
-  trackEntries[index]={age:0,active:true};
-  trackMesh.count=Math.min(trackCapacity,Math.max(trackMesh.count,index+1));
+  const ground=terrain(px,pz)+.012;
+  lanes.push([-1,0,1].map(edge=>{
+   const width=edge*.115;
+   const wx=px+sideX*width,wz=pz+sideZ*width;
+   return new THREE.Vector3(wx,terrain(wx,wz)+(edge===0?-.018:.009),wz);
+  }));
  }
- trackMesh.instanceMatrix.needsUpdate=true;
- if(trackMesh.instanceColor)trackMesh.instanceColor.needsUpdate=true;
+ if(trackEntries.length>=trackCapacity)trackEntries.shift();
+ trackEntries.push({age:0,points:lanes});
+ rebuildTrackRibbon();
 }
 function updateTracks(dt){
  trackClock+=dt;
- if(state.speed>4&&state.air<.05&&trackClock>.085){
+ if(state.speed>4&&state.air<.05&&trackClock>.075){
   trackClock=0;addTrackSegment();
  }
- for(let i=0;i<trackEntries.length;i++){
-  const entry=trackEntries[i];if(!entry||!entry.active)continue;
-  entry.age+=dt;
-  const fade=THREE.MathUtils.clamp(entry.age/95,0,1);
-  const tint=trackTint.clone().lerp(snowTint,fade);
-  trackMesh.setColorAt(i,tint);
-  if(entry.age>95)entry.active=false;
+ if(trackEntries.length){
+  for(const entry of trackEntries)entry.age+=dt;
+  // Refresh colour at a low cadence; vertex geometry remains continuous.
+  if(Math.floor(clock.elapsedTime*8)!==Math.floor((clock.elapsedTime-dt)*8))rebuildTrackRibbon();
  }
- if(trackMesh.instanceColor)trackMesh.instanceColor.needsUpdate=true;
 }
 
 // Individual wind-driven snowflakes. Each flake has its own position and
@@ -1297,6 +1327,7 @@ function frame(){
   if(sprayLife[i]<=0)sprayPositions[i*3+1]=-1000;
  }
  sprayGeometry.attributes.position.needsUpdate=true;
+ updateTracks(dt);
  updateSnowfall(dt,clock.elapsedTime);
  checkTreeImpact(dt);
  // Speed-sensitive chase camera: lead the rider into the fall line and bank through turns.
