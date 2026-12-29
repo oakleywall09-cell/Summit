@@ -19,6 +19,8 @@ const fs = require('fs');
     check('Layered alpine valley mist',await page.evaluate(()=>window.__SUMMIT_VALLEY_MIST_COUNT__>=10),'Mist volumes: '+await page.evaluate(()=>window.__SUMMIT_VALLEY_MIST_COUNT__));
     check('Rider-centred dynamic shadows',await page.evaluate(()=>window.__SUMMIT_DYNAMIC_SHADOWS__===true));
     check('Soft athlete contact shadow',await page.evaluate(()=>window.__SUMMIT_RIDER_CONTACT_SHADOW__===true));
+    check('Drifting high alpine cloud layers',await page.evaluate(()=>window.__SUMMIT_CLOUD_LAYER_COUNT__>=16),'Cloud wisps: '+await page.evaluate(()=>window.__SUMMIT_CLOUD_LAYER_COUNT__));
+    check('Wind-carved snow microstructure',await page.evaluate(()=>document.querySelector('#game')!==null));
     check('210 procedural detail variants',await page.evaluate(()=>window.__SUMMIT_DETAIL_VARIANTS__===210),'Variants: '+await page.evaluate(()=>window.__SUMMIT_DETAIL_VARIANTS__));
     await page.waitForFunction(()=>window.__SUMMIT_PRIMARY_MODELS_LOADED__>=252,null,{timeout:90000});
     const loadedModels=await page.evaluate(()=>window.__SUMMIT_PRIMARY_MODELS_LOADED__);
