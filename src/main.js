@@ -6,6 +6,7 @@ import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/
 import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/SSAOPass.js';
 import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js';
+import { ShaderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js';
 
 const canvas = document.querySelector('#game');
 const isTouchDevice = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
@@ -135,11 +136,49 @@ if(!isTouchDevice){
   new THREE.Vector2(innerWidth,innerHeight),.13,.42,.88
  );
  postComposer.addPass(summitBloom);
+ const summitGrade=new ShaderPass({
+  uniforms:{
+   tDiffuse:{value:null},
+   uTime:{value:0},
+   uVignette:{value:.19},
+   uGrain:{value:.012}
+  },
+  vertexShader:`varying vec2 vUv;
+   void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader:`uniform sampler2D tDiffuse;
+   uniform float uTime;
+   uniform float uVignette;
+   uniform float uGrain;
+   varying vec2 vUv;
+   float summitFilmHash(vec2 p){
+    return fract(sin(dot(p,vec2(127.1,311.7))+uTime*0.071)*43758.5453);
+   }
+   void main(){
+    vec4 color=texture2D(tDiffuse,vUv);
+    vec3 c=color.rgb;
+    float luma=dot(c,vec3(.2126,.7152,.0722));
+    vec3 coolShadow=vec3(.965,.985,1.015);
+    vec3 warmLight=vec3(1.018,1.006,.982);
+    float shadowWeight=1.0-smoothstep(.12,.78,luma);
+    float highlightWeight=smoothstep(.38,.96,luma);
+    c*=mix(vec3(1.0),coolShadow,shadowWeight*.22);
+    c*=mix(vec3(1.0),warmLight,highlightWeight*.24);
+    vec2 centered=vUv-.5;
+    float vignette=1.0-uVignette*dot(centered,centered)*2.0;
+    c*=clamp(vignette,.82,1.0);
+    float grain=(summitFilmHash(gl_FragCoord.xy)-.5)*uGrain;
+    c+=grain;
+    gl_FragColor=vec4(c,color.a);
+   }`
+  });
+ postComposer.addPass(summitGrade);
  postComposer.addPass(new OutputPass());
+ window.__SUMMIT_CINEMATIC_GRADE__=true;
  postComposer.setPixelRatio(Math.min(devicePixelRatio,1.5));
  window.__SUMMIT_POST_PROCESSING__={ssao:true,bloom:true};
 }else{
  window.__SUMMIT_POST_PROCESSING__={ssao:false,bloom:false};
+ window.__SUMMIT_CINEMATIC_GRADE__=false;
 }
 
 const hemi = new THREE.HemisphereLight(0xdceafa, 0x53616a, 1.32);
@@ -1548,6 +1587,6 @@ function frame(){
  camera.updateProjectionMatrix();
  document.querySelector('#speed').textContent=Math.round(state.speed*3.6);
  document.querySelector('#elevation').textContent=Math.round(ground)+' m';
- if(postComposer)postComposer.render();else renderer.render(scene,camera);
+ if(postComposer){summitGrade.uniforms.uTime.value=clock.elapsedTime;postComposer.render();}else renderer.render(scene,camera);
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(postComposer)postComposer.setSize(innerWidth,innerHeight);});
