@@ -193,15 +193,17 @@ mistGradient.addColorStop(1,'rgba(202,222,233,0)');
 mistCtx.fillStyle=mistGradient;mistCtx.fillRect(0,0,256,256);
 const mistTexture=new THREE.CanvasTexture(mistCanvas);
 const mistMaterial=new THREE.SpriteMaterial({map:mistTexture,color:0xe5f0f5,transparent:true,opacity:.48,depthWrite:false,blending:THREE.NormalBlending});
+let mistSeed=7921;
+const mistRand=()=>{mistSeed=(mistSeed*1664525+1013904223)>>>0;return mistSeed/4294967296;};
 const valleyMist=[];
 for(let i=0;i<13;i++){
- const x=(rand()-.5)*340,z=-160+rand()*265;
+ const x=(mistRand()-.5)*340,z=-160+mistRand()*265;
  const sprite=new THREE.Sprite(mistMaterial);
- sprite.position.set(x,terrain(x,z)+5+rand()*8,z);
- const scale=55+rand()*65;
+ sprite.position.set(x,terrain(x,z)+5+mistRand()*8,z);
+ const scale=55+mistRand()*65;
  sprite.scale.set(scale,scale*.30,1);
  sprite.material=mistMaterial;
- sprite.userData={baseX:x,baseY:sprite.position.y,baseZ:z,phase:rand()*Math.PI*2,drift:.35+rand()*.55};
+ sprite.userData={baseX:x,baseY:sprite.position.y,baseZ:z,phase:mistRand()*Math.PI*2,drift:.35+mistRand()*.55};
  scene.add(sprite);valleyMist.push(sprite);
 }
 
