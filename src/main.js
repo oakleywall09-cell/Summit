@@ -922,6 +922,30 @@ for(const side of [-1,1]){
 window.__SUMMIT_RIDER_RIG_READY__=fallbackArms.length===2&&fallbackElbows.length===2&&fallbackLegs.length===2&&fallbackKnees.length===2;
 rider.position.set(18,terrain(18,-195)+.2,-195);rider.rotation.y=Math.PI;scene.add(rider);
 
+// Soft contact shadow anchors the athlete to the snow. A radial alpha falloff
+// avoids the hard-edged oval that a basic transparent disc would create.
+const riderShadowCanvas=document.createElement('canvas');
+riderShadowCanvas.width=riderShadowCanvas.height=128;
+const riderShadowCtx=riderShadowCanvas.getContext('2d');
+const riderShadowGradient=riderShadowCtx.createRadialGradient(64,64,3,64,64,62);
+riderShadowGradient.addColorStop(0,'rgba(15,28,38,.42)');
+riderShadowGradient.addColorStop(.28,'rgba(20,34,44,.27)');
+riderShadowGradient.addColorStop(.62,'rgba(25,39,48,.10)');
+riderShadowGradient.addColorStop(1,'rgba(25,39,48,0)');
+riderShadowCtx.fillStyle=riderShadowGradient;
+riderShadowCtx.fillRect(0,0,128,128);
+const riderShadowTexture=new THREE.CanvasTexture(riderShadowCanvas);
+const riderShadow=new THREE.Mesh(
+ new THREE.CircleGeometry(1.9,40),
+ new THREE.MeshBasicMaterial({map:riderShadowTexture,transparent:true,opacity:.72,depthWrite:false,toneMapped:false})
+);
+riderShadow.rotation.x=-Math.PI/2;
+riderShadow.scale.set(1.0,1.55,1);
+riderShadow.position.set(rider.position.x,terrain(rider.position.x,rider.position.z)+.025,rider.position.z);
+riderShadow.renderOrder=1;
+scene.add(riderShadow);
+window.__SUMMIT_RIDER_CONTACT_SHADOW__=true;
+
 const state={speed:0,heading:Math.PI,mode:'SNOWBOARD',air:0,airVelocity:0,turn:0,wasJump:false};
 
 // Realistic CC0 rider models. The original procedural rider remains as a
@@ -1296,6 +1320,9 @@ function frame(){
   if(state.air===0)state.airVelocity=0;
  }
  rider.position.y=ground+.2+state.air;
+ riderShadow.position.set(rider.position.x,ground+.025,rider.position.z);
+ riderShadow.material.opacity=.72*THREE.MathUtils.clamp(1-state.air/3.2,.12,1);
+ riderShadow.scale.set(1+Math.min(state.speed,35)*.008,1.55+Math.min(state.speed,35)*.012,1);
  if(previousAir>.35&&state.air===0){
   const side=new THREE.Vector3(Math.cos(state.heading),0,Math.sin(state.heading));
   const rear=new THREE.Vector3(-forwardX,0,-forwardZ);
