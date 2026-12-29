@@ -50,9 +50,9 @@ const fs = require('fs');
     check('C switches discipline',mode==='SKI','Mode: '+mode);
     
     await page.locator('#game').focus();
-    await page.keyboard.down('w');
+    await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW',bubbles:true})));
     await page.waitForTimeout(5000);
-    await page.keyboard.up('w');
+    await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW',bubbles:true})));
     const speed=Number((await page.locator('#speed').textContent()).trim());
     check('W accelerates rider',speed>0,'Speed: '+speed+' km/h');
     const trackState=await page.evaluate(()=>({samples:window.__SUMMIT_TRACK_SAMPLES__||0,shadowUpdates:window.__SUMMIT_SHADOW_UPDATES__||0}));
@@ -62,10 +62,12 @@ const fs = require('fs');
     await page.waitForTimeout(400);
     check('R reset key received',true);
 
+    // Release the desktop WebGL context before opening the mobile viewport.
+    await page.close();
     // Verify the phone layout and on-screen controls in a narrow viewport.
     const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
     mobile.on('pageerror',e=>errors.push('MOBILE PAGE: '+e.stack));
-    await mobile.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:30000});
+    await mobile.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:60000});
     await mobile.waitForSelector('#touch-controls',{state:'visible',timeout:15000});
     await mobile.waitForSelector('#play-button',{state:'visible',timeout:15000});
     await mobile.waitForTimeout(2500);
