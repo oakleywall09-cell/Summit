@@ -8,4 +8,6 @@ assert(source.includes('window.__SUMMIT_TRACK_RIBBON_READY__=true'),'track ribbo
 assert(source.includes('window.__SUMMIT_VALLEY_MIST_COUNT__=valleyMist.length'),'valley mist diagnostic is missing');
 assert(source.includes('sun.target.position.set(rider.position.x'),'dynamic rider-centred shadows are missing');
 assert(frame.includes('window.__SUMMIT_SHADOW_UPDATES__='),'shadow follow update is not in the render loop');
-console.log('SUMMIT quick checks passed: syntax, carved track ribbon, live track update, valley mist and dynamic shadows.');
+assert(source.includes('window.__SUMMIT_RIDER_CONTACT_SHADOW__=true'),'athlete contact shadow is missing');
+assert(frame.includes('riderShadow.position.set(rider.position.x,ground+.025,rider.position.z)'),'athlete contact shadow does not follow terrain');
+console.log('SUMMIT quick checks passed: syntax, carved track ribbon, live track update, valley mist, dynamic shadows and athlete contact shadow.');
