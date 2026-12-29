@@ -154,7 +154,7 @@ const terrain = (x,z) => {
   return Math.max(1.5,2.2+massif*edge+rough*edge);
 };
 
-const size = 620, seg = 320;
+const size = 620, seg = isTouchDevice ? 360 : 460;
 const positions = [], colors = [], uvs = [], indices = [];
 const color = new THREE.Color();
 for (let iz=0; iz<=seg; iz++) {
@@ -199,14 +199,14 @@ const snowCanvas = document.createElement('canvas');
 snowCanvas.width = snowCanvas.height = 512;
 const snowCtx = snowCanvas.getContext('2d');
 snowCtx.fillStyle = '#e9f1f4';
-snowCtx.fillRect(0,0,256,256);
+snowCtx.fillRect(0,0,512,512);
 let snowSeed = 4137;
 const snowRand = () => { snowSeed=(snowSeed*1664525+1013904223)>>>0; return snowSeed/4294967296; };
 for (let i=0; i<52000; i++) {
   const v = Math.floor(190 + snowRand()*55);
   snowCtx.fillStyle = `rgba(${v},${v+Math.min(255-v,5)},${Math.min(255,v+8)},${0.10+snowRand()*.20})`;
   const r = .35 + snowRand()*1.15;
-  snowCtx.beginPath(); snowCtx.arc(snowRand()*256,snowRand()*256,r,0,Math.PI*2); snowCtx.fill();
+  snowCtx.beginPath(); snowCtx.arc(snowRand()*512,snowRand()*256,r,0,Math.PI*2); snowCtx.fill();
 }
 // Fine wind-polished striations and shallow powder ripples, kept low contrast.
 for(let i=0;i<1750;i++){
@@ -225,7 +225,59 @@ snowTexture.wrapS = snowTexture.wrapT = THREE.RepeatWrapping;
 snowTexture.repeat.set(1,1);
 snowTexture.colorSpace = THREE.SRGBColorSpace;
 snowTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(),8);
-const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshPhysicalMaterial({map:snowTexture,vertexColors:true,roughness:0.88,roughnessMap:snowTexture,bumpMap:snowTexture,bumpScale:0.34,metalness:0,clearcoat:0.055,clearcoatRoughness:0.72,envMapIntensity:1.08}));
+const mountainMaterial = new THREE.MeshPhysicalMaterial({
+ map:snowTexture,vertexColors:true,roughness:0.88,roughnessMap:snowTexture,
+ bumpMap:snowTexture,bumpScale:0.34,metalness:0,clearcoat:0.055,
+ clearcoatRoughness:0.72,envMapIntensity:1.08
+});
+// Add restrained, world-space microstructure so the snow and exposed rock do
+// not read as one giant tiled texture. This is shader detail, not extra geometry.
+mountainMaterial.onBeforeCompile = shader => {
+ shader.vertexShader = shader.vertexShader.replace(
+  '#include <common>',
+  '#include <common>\nvarying vec3 vSummitWorldPosition;\nvarying vec3 vSummitWorldNormal;'
+ );
+ shader.vertexShader = shader.vertexShader.replace(
+  '#include <beginnormal_vertex>',
+  '#include <beginnormal_vertex>\nvSummitWorldNormal = normalize(mat3(modelMatrix) * objectNormal);'
+ );
+ shader.vertexShader = shader.vertexShader.replace(
+  '#include <begin_vertex>',
+  '#include <begin_vertex>\nvSummitWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;'
+ );
+ shader.fragmentShader = shader.fragmentShader.replace(
+  '#include <common>',
+  `#include <common>
+varying vec3 vSummitWorldPosition;
+varying vec3 vSummitWorldNormal;
+float summitHash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+float summitNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(summitHash(i), summitHash(i + vec2(1.0,0.0)), f.x),
+             mix(summitHash(i + vec2(0.0,1.0)), summitHash(i + vec2(1.0,1.0)), f.x), f.y);
+}`
+ );
+ shader.fragmentShader = shader.fragmentShader.replace(
+  '#include <color_fragment>',
+  `#include <color_fragment>
+  vec2 summitP = vSummitWorldPosition.xz;
+  float summitBroad = summitNoise(summitP * 0.19);
+  float summitFine = summitNoise(summitP * 2.8);
+  float summitWind = sin((summitP.x + summitP.y * 0.38) * 1.35
+                         + summitNoise(summitP * 0.055) * 5.0);
+  float summitSlope = 1.0 - abs(normalize(vSummitWorldNormal).y);
+  float summitRock = smoothstep(0.24, 0.64, summitSlope);
+  float summitGrain = (summitFine - 0.5) * 0.045 + (summitBroad - 0.5) * 0.025;
+  float summitWindCut = smoothstep(0.90, 0.99, summitWind) * 0.018;
+  diffuseColor.rgb *= 1.0 + summitGrain + summitWindCut;
+  diffuseColor.rgb *= 1.0 - summitRock * (0.018 + (1.0 - summitBroad) * 0.018);`
+ );
+};
+mountainMaterial.customProgramCacheKey = () => 'summit-world-snow-rock-v1';
+const mountain = new THREE.Mesh(terrainGeo,mountainMaterial);
 mountain.receiveShadow = true;
 scene.add(mountain);
 
@@ -989,6 +1041,7 @@ document.body.classList.add('menu-open');
 document.querySelector('#play-button').addEventListener('click',()=>{
   menu.classList.add('hidden');
   document.body.classList.remove('menu-open');
+  document.body.dataset.gameStarted='true';
 });
 const follow=new THREE.Vector3();
 const target=new THREE.Vector3();
