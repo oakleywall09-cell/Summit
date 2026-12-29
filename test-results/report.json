@@ -29,9 +29,19 @@
       "name": "Canvas exists",
       "pass": true,
       "detail": ""
+    },
+    {
+      "name": "HUD visible",
+      "pass": true,
+      "detail": "{\"visibility\":\"visible\",\"opacity\":\"1\",\"menuOpen\":false}"
+    },
+    {
+      "name": "WebGL context",
+      "pass": true,
+      "detail": ""
     }
   ],
   "errors": [
-    "TEST: page.waitForFunction: Timeout 5000ms exceeded.\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:29:16"
+    "TEST: page.screenshot: Timeout 90000ms exceeded.\nCall log:\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:35:16"
   ]
 }

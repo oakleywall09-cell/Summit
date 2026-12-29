@@ -6,7 +6,15 @@ PASS — Broken bulk asset library disabled
 PASS — SUMMIT page title (SUMMIT — Mountain Freeride)
 PASS — Main menu visible
 PASS — Canvas exists
+PASS — HUD visible ({"visibility":"visible","opacity":"1","menuOpen":false})
+PASS — WebGL context
 
 ## Browser errors
-- TEST: page.waitForFunction: Timeout 5000ms exceeded.
-    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:29:16
+- TEST: page.screenshot: Timeout 90000ms exceeded.
+Call log:
+  - taking page screenshot
+    - disabled all CSS animations
+  - waiting for fonts to load...
+  - fonts loaded
+
+    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:35:16
