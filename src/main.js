@@ -38,6 +38,17 @@ haze.addColorStop(0,'rgba(255,255,255,0)');
 haze.addColorStop(.55,'rgba(255,255,255,.12)');
 haze.addColorStop(1,'rgba(255,255,255,0)');
 envCtx.fillStyle=haze;envCtx.fillRect(0,190,1024,220);
+// Thin, broken high-altitude cloud bands: soft alpha layers avoid a painted-on look.
+let skySeed=8173;
+const skyRand=()=>{skySeed=(skySeed*1664525+1013904223)>>>0;return skySeed/4294967296;};
+for(let i=0;i<115;i++){
+ const x=skyRand()*1024,y=42+skyRand()*215,w=35+skyRand()*145,h=5+skyRand()*18;
+ const cloud=envCtx.createRadialGradient(x,y,1,x,y,w);
+ cloud.addColorStop(0,`rgba(246,250,252,${.025+skyRand()*.055})`);
+ cloud.addColorStop(.52,'rgba(232,241,247,.035)');
+ cloud.addColorStop(1,'rgba(232,241,247,0)');
+ envCtx.fillStyle=cloud;envCtx.fillRect(x-w,y-h,w*2,h*2);
+}
 const alpineEnv=new THREE.CanvasTexture(envCanvas);
 alpineEnv.mapping=THREE.EquirectangularReflectionMapping;
 alpineEnv.colorSpace=THREE.SRGBColorSpace;
@@ -65,6 +76,20 @@ sun.target.position.set(0,0,-100);
 sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun.target);
 scene.add(sun);
+// A visible solar disc and broad atmospheric halo aligned with the key light.
+const sunDirection=sun.position.clone().normalize();
+const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(10,24,16),new THREE.MeshBasicMaterial({color:0xfff4d7,toneMapped:false}));
+sunDisc.position.copy(sunDirection).multiplyScalar(820);scene.add(sunDisc);
+const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=256;
+const glowCtx=glowCanvas.getContext('2d');
+const glowGradient=glowCtx.createRadialGradient(128,128,3,128,128,124);
+glowGradient.addColorStop(0,'rgba(255,250,226,.85)');
+glowGradient.addColorStop(.12,'rgba(255,239,201,.42)');
+glowGradient.addColorStop(.42,'rgba(255,235,195,.12)');
+glowGradient.addColorStop(1,'rgba(255,235,195,0)');
+glowCtx.fillStyle=glowGradient;glowCtx.fillRect(0,0,256,256);
+const sunHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glowCanvas),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+sunHalo.position.copy(sunDirection).multiplyScalar(810);sunHalo.scale.set(150,150,1);scene.add(sunHalo);
 
 const mat = (color, roughness=1, metalness=0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const snowMat = new THREE.MeshPhysicalMaterial({ color: 0xe5edf1, roughness: 0.82, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.62, envMapIntensity: 0.9 });
@@ -184,12 +209,24 @@ for (let i=0; i<12500; i++) {
   const r = .35 + snowRand()*1.15;
   snowCtx.beginPath(); snowCtx.arc(snowRand()*256,snowRand()*256,r,0,Math.PI*2); snowCtx.fill();
 }
+// Fine wind-polished striations and shallow powder ripples, kept low contrast.
+for(let i=0;i<520;i++){
+ const x=snowRand()*256,y=snowRand()*256,len=5+snowRand()*34;
+ snowCtx.strokeStyle=`rgba(255,255,255,${.025+snowRand()*.075})`;
+ snowCtx.lineWidth=.35+snowRand()*.85;
+ snowCtx.beginPath();snowCtx.moveTo(x,y);snowCtx.quadraticCurveTo(x+len*.48,y+(snowRand()-.5)*2,x+len,y+(snowRand()-.5)*3);snowCtx.stroke();
+}
+for(let i=0;i<160;i++){
+ const x=snowRand()*256,y=snowRand()*256;
+ snowCtx.fillStyle=`rgba(111,139,151,${.018+snowRand()*.035})`;
+ snowCtx.beginPath();snowCtx.ellipse(x,y,2+snowRand()*8,.45+snowRand()*.8,-.08,0,Math.PI*2);snowCtx.fill();
+}
 const snowTexture = new THREE.CanvasTexture(snowCanvas);
 snowTexture.wrapS = snowTexture.wrapT = THREE.RepeatWrapping;
 snowTexture.repeat.set(1,1);
 snowTexture.colorSpace = THREE.SRGBColorSpace;
 snowTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(),8);
-const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshPhysicalMaterial({map:snowTexture,vertexColors:true,roughness:0.78,roughnessMap:snowTexture,bumpMap:snowTexture,bumpScale:0.22,metalness:0,clearcoat:0.10,clearcoatRoughness:0.62,envMapIntensity:0.94}));
+const mountain = new THREE.Mesh(terrainGeo,new THREE.MeshPhysicalMaterial({map:snowTexture,vertexColors:true,roughness:0.88,roughnessMap:snowTexture,bumpMap:snowTexture,bumpScale:0.34,metalness:0,clearcoat:0.055,clearcoatRoughness:0.72,envMapIntensity:1.08}));
 mountain.receiveShadow = true;
 scene.add(mountain);
 
@@ -655,6 +692,8 @@ lodge(-65,95,1.15);lodge(-82,112,.65);lodge(-48,111,.7);
 const rider=new THREE.Group();
 const fallbackRider=new THREE.Group();rider.add(fallbackRider);
 const riderModels={snowboard:null,skier:null};
+const riderMixers=[];
+const fallbackArms=[],fallbackLegs=[];
 const board=new THREE.Mesh(new THREE.BoxGeometry(1.0,.12,3.2),orangeMat);board.position.y=.12;board.castShadow=true;fallbackRider.add(board);
 const skiGroup=new THREE.Group();fallbackRider.add(skiGroup);
 for(const side of [-1,1]){
@@ -671,8 +710,8 @@ const hips=new THREE.Mesh(new THREE.BoxGeometry(.72,.42,.5),pantsMat);hips.posit
 const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),helmetMat);head.position.set(0,2.55,-.05);head.castShadow=true;fallbackRider.add(head);
 const visor=new THREE.Mesh(new THREE.BoxGeometry(.53,.13,.12),blackMat);visor.position.set(0,2.58,.28);fallbackRider.add(visor);
 for(const side of [-1,1]){
- const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.75,4,8),pantsMat);leg.position.set(side*.24,.62,.08);leg.rotation.x=.25;fallbackRider.add(leg);
- const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.72,4,8),jacketMat);arm.position.set(side*.52,1.72,.02);arm.rotation.z=side*.7;arm.rotation.x=.2;fallbackRider.add(arm);
+ const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.75,4,8),pantsMat);leg.position.set(side*.24,.62,.08);leg.rotation.x=.25;fallbackRider.add(leg);fallbackLegs.push({mesh:leg,side});
+ const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.72,4,8),jacketMat);arm.position.set(side*.52,1.72,.02);arm.rotation.z=side*.7;arm.rotation.x=.2;fallbackRider.add(arm);fallbackArms.push({mesh:arm,side});
 }
 rider.position.set(18,terrain(18,-195)+.2,-195);rider.rotation.y=Math.PI;scene.add(rider);
 
@@ -700,6 +739,11 @@ function loadRiderModel(kind,url){
   });
   rider.add(model);
   riderModels[kind]=model;
+  if(gltf.animations&&gltf.animations.length){
+   const mixer=new THREE.AnimationMixer(model);
+   gltf.animations.forEach(clip=>mixer.clipAction(clip).play());
+   riderMixers.push(mixer);
+  }
   model.visible=state.mode===(kind==='snowboard'?'SNOWBOARD':'SKI');
   fallbackRider.visible=!riderModels[state.mode==='SNOWBOARD'?'snowboard':'skier'];
   console.info('SUMMIT loaded CC0 rider model:',kind);
