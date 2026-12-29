@@ -23,7 +23,6 @@ const fs = require('fs');
     check('SUMMIT page title',(await page.title()).includes('SUMMIT'),await page.title());
     check('Main menu visible',await page.locator('#main-menu').isVisible());
     check('Canvas exists',await page.locator('#game').count()===1);
-    await page.screenshot({path:'test-results/01-main-menu.png',timeout:90000,animations:'disabled'});
     await page.locator('#play-button').dispatchEvent('click');
     await page.waitForFunction(()=>document.body.dataset.gameStarted==='true',null,{timeout:5000});
     await page.waitForTimeout(500);
@@ -50,7 +49,7 @@ const fs = require('fs');
     // Verify the phone layout and on-screen controls in a narrow viewport.
     const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
     mobile.on('pageerror',e=>errors.push('MOBILE PAGE: '+e.stack));
-    await mobile.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle',timeout:90000});
+    await mobile.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:30000});
     await mobile.waitForTimeout(2500);
     check('Mobile touch controls visible',await mobile.locator('#touch-controls').isVisible());
     await mobile.locator('#play-button').dispatchEvent('click');
