@@ -421,6 +421,7 @@ float summitNoise(vec2 p) {
  );
 };
 mountainMaterial.customProgramCacheKey = () => 'summit-world-snow-rock-v2';
+window.__SUMMIT_SNOW_SURFACE_DETAIL__=true;
 const mountain = new THREE.Mesh(terrainGeo,mountainMaterial);
 mountain.receiveShadow = true;
 scene.add(mountain);
