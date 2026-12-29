@@ -12,7 +12,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = true;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.1;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xb8cddd);
@@ -62,17 +62,17 @@ const sky=new Sky();
 sky.scale.setScalar(450000);
 sky.material.depthWrite=false;
 sky.renderOrder=-10;
-sky.material.uniforms.turbidity.value=7.2;
-sky.material.uniforms.rayleigh.value=2.35;
-sky.material.uniforms.mieCoefficient.value=.0042;
-sky.material.uniforms.mieDirectionalG.value=.82;
+sky.material.uniforms.turbidity.value=5.9;
+sky.material.uniforms.rayleigh.value=2.65;
+sky.material.uniforms.mieCoefficient.value=.0034;
+sky.material.uniforms.mieDirectionalG.value=.79;
 sky.material.uniforms.sunPosition.value.copy(new THREE.Vector3(-180,260,120).normalize());
 scene.add(sky);
 
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1800 );
 camera.position.set(0, 16, 28);
 
-const hemi = new THREE.HemisphereLight(0xdceafa, 0x53616a, 1.25);
+const hemi = new THREE.HemisphereLight(0xdceafa, 0x53616a, 1.32);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffedcf, 3.15);
 sun.position.set(-180, 260, 120);
@@ -276,6 +276,27 @@ for(let i=0;i<520;i++){
  snowCtx.fillStyle=`rgba(111,139,151,${.018+snowRand()*.035})`;
  snowCtx.beginPath();snowCtx.ellipse(x,y,2+snowRand()*8,.45+snowRand()*.8,-.08,0,Math.PI*2);snowCtx.fill();
 }
+// Fine wind-carved sastrugi: broken, gently curved ridges with alternating
+// bright crests and cool lee-side shadows. The restrained contrast keeps the
+// snow readable at distance while adding texture close to the camera.
+for(let i=0;i<1150;i++){
+ const x=snowRand()*512,y=snowRand()*512,len=8+snowRand()*48;
+ const bend=(snowRand()-.5)*7,alpha=.018+snowRand()*.042;
+ snowCtx.lineWidth=.35+snowRand()*.8;
+ snowCtx.strokeStyle=`rgba(255,255,255,${alpha})`;
+ snowCtx.beginPath();snowCtx.moveTo(x,y);snowCtx.quadraticCurveTo(x+len*.5,y+bend,x+len,y+bend*.45);snowCtx.stroke();
+ if(i%3===0){
+  snowCtx.strokeStyle=`rgba(105,132,148,${alpha*.42})`;
+  snowCtx.lineWidth=.45;
+  snowCtx.beginPath();snowCtx.moveTo(x+1,y+1.3);snowCtx.quadraticCurveTo(x+len*.5,y+bend+1.5,x+len,y+bend*.45+1);snowCtx.stroke();
+ }
+}
+// Sparse ice grains catch the sun as tiny, non-repeating crystalline flecks.
+for(let i=0;i<1450;i++){
+ const x=snowRand()*512,y=snowRand()*512,r=.25+snowRand()*.7;
+ snowCtx.fillStyle=`rgba(255,255,255,${.07+snowRand()*.12})`;
+ snowCtx.beginPath();snowCtx.moveTo(x,y-r*1.8);snowCtx.lineTo(x+r,y);snowCtx.lineTo(x,y+r*1.8);snowCtx.lineTo(x-r,y);snowCtx.closePath();snowCtx.fill();
+}
 const snowTexture = new THREE.CanvasTexture(snowCanvas);
 snowTexture.wrapS = snowTexture.wrapT = THREE.RepeatWrapping;
 snowTexture.repeat.set(1,1);
@@ -329,6 +350,10 @@ float summitNoise(vec2 p) {
   float summitGrain = (summitFine - 0.5) * 0.065 + (summitBroad - 0.5) * 0.035;
   float summitWindCut = smoothstep(0.78, 0.98, summitWind) * 0.032;
   float summitWindShadow = smoothstep(0.76, 0.98, -summitWind) * 0.018;
+  float summitSastrugi = sin(summitP.x * 0.34 + summitP.y * 0.075
+    + summitNoise(summitP * 0.045) * 4.2);
+  float summitRidgeLight = smoothstep(0.72, 0.96, summitSastrugi) * (1.0 - summitRock);
+  float summitRidgeShade = smoothstep(0.72, 0.96, -summitSastrugi) * (1.0 - summitRock);
   float summitStrataNoise = summitNoise(vec2(summitP.x * 0.11 + summitP.y * 0.035, summitP.y * 0.16));
   float summitRockBands = smoothstep(0.54, 0.72, summitNoise(vec2(summitP.x * 0.075 + summitP.y * 0.19, summitP.y * 0.075)));
   float summitRockGrain = (summitFine - 0.5) * 0.11 + (summitStrataNoise - 0.5) * 0.055;
@@ -336,8 +361,9 @@ float summitNoise(vec2 p) {
   vec3 snowShadowTint = vec3(0.91, 0.96, 1.0);
   vec3 rockTint = vec3(0.78, 0.81, 0.82);
   diffuseColor.rgb *= 1.0 + summitGrain + summitWindCut - summitWindShadow;
+  diffuseColor.rgb *= 1.0 + summitRidgeLight * 0.035 - summitRidgeShade * 0.022;
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * rockTint * (1.0 + summitRockGrain), summitExposedRock * 0.72);
-  diffuseColor.rgb *= mix(vec3(1.0), snowShadowTint, summitWindShadow * (1.0 - summitRock));`
+  diffuseColor.rgb *= mix(vec3(1.0), snowShadowTint, (summitWindShadow + summitRidgeShade * 0.45) * (1.0 - summitRock));`
  );
  shader.fragmentShader = shader.fragmentShader.replace(
   '#include <roughnessmap_fragment>',
@@ -345,8 +371,11 @@ float summitNoise(vec2 p) {
   float summitSurfaceSlope = 1.0 - abs(normalize(vSummitWorldNormal).y);
   float summitSurfaceGrain = summitNoise(vSummitWorldPosition.xz * 1.7);
   float summitCrust = smoothstep(0.18, 0.62, summitNoise(vSummitWorldPosition.xz * 0.13));
+  float summitPolish = smoothstep(0.74, 0.96, sin(vSummitWorldPosition.x * 0.34
+    + vSummitWorldPosition.z * 0.075));
   roughnessFactor = clamp(roughnessFactor + summitSurfaceSlope * 0.055
-    - summitCrust * 0.035 + summitSurfaceGrain * 0.025, 0.68, 1.0);
+    - summitCrust * 0.035 - summitPolish * 0.045
+    + summitSurfaceGrain * 0.025, 0.64, 1.0);
 `
  );
 };
