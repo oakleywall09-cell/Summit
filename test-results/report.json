@@ -39,9 +39,24 @@
       "name": "WebGL context",
       "pass": true,
       "detail": ""
+    },
+    {
+      "name": "C switches discipline",
+      "pass": true,
+      "detail": "Mode: SKI"
+    },
+    {
+      "name": "W accelerates rider",
+      "pass": false,
+      "detail": "Speed: 0 km/h"
+    },
+    {
+      "name": "R reset key received",
+      "pass": true,
+      "detail": ""
     }
   ],
   "errors": [
-    "TEST: page.screenshot: Timeout 90000ms exceeded.\nCall log:\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:35:16"
+    "TEST: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:4173/\", waiting until \"domcontentloaded\"\n\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:52:18"
   ]
 }

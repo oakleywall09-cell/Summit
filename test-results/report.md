@@ -8,13 +8,13 @@ PASS — Main menu visible
 PASS — Canvas exists
 PASS — HUD visible ({"visibility":"visible","opacity":"1","menuOpen":false})
 PASS — WebGL context
+PASS — C switches discipline (Mode: SKI)
+FAIL — W accelerates rider (Speed: 0 km/h)
+PASS — R reset key received
 
 ## Browser errors
-- TEST: page.screenshot: Timeout 90000ms exceeded.
+- TEST: page.goto: Timeout 30000ms exceeded.
 Call log:
-  - taking page screenshot
-    - disabled all CSS animations
-  - waiting for fonts to load...
-  - fonts loaded
+  - navigating to "http://127.0.0.1:4173/", waiting until "domcontentloaded"
 
-    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:35:16
+    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:52:18
