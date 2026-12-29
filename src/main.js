@@ -69,6 +69,47 @@ sky.material.uniforms.mieDirectionalG.value=.79;
 sky.material.uniforms.sunPosition.value.copy(new THREE.Vector3(-180,260,120).normalize());
 scene.add(sky);
 
+// High alpine cloud wisps sit between the camera and distant skyline. Each
+// soft volume is a layered alpha texture rather than a hard polygon sheet.
+const cloudCanvas=document.createElement('canvas');
+cloudCanvas.width=512;cloudCanvas.height=256;
+const cloudCtx=cloudCanvas.getContext('2d');
+const cloudBlobs=[
+ [72,142,96,38,.16],[145,118,112,48,.20],[225,132,120,42,.18],
+ [305,110,105,40,.16],[385,138,112,44,.19],[452,112,74,34,.13],
+ [185,175,94,28,.10],[335,174,88,26,.11]
+];
+for(const [x,y,rx,ry,alpha] of cloudBlobs){
+ const g=cloudCtx.createRadialGradient(x,y,4,x,y,rx);
+ g.addColorStop(0,`rgba(250,253,255,${alpha})`);
+ g.addColorStop(.42,`rgba(235,244,249,${alpha*.72})`);
+ g.addColorStop(.78,`rgba(221,235,243,${alpha*.22})`);
+ g.addColorStop(1,'rgba(221,235,243,0)');
+ cloudCtx.fillStyle=g;cloudCtx.fillRect(x-rx,y-ry,x+rx,y+ry);
+}
+const cloudTexture=new THREE.CanvasTexture(cloudCanvas);
+const cloudMaterial=new THREE.SpriteMaterial({
+ map:cloudTexture,color:0xeaf3f7,transparent:true,opacity:.88,
+ depthWrite:false,fog:true
+});
+const alpineClouds=[];
+let cloudSeed=63821;
+const cloudRand=()=>{cloudSeed=(cloudSeed*1664525+1013904223)>>>0;return cloudSeed/4294967296;};
+for(let i=0;i<18;i++){
+ const a=i/18*Math.PI*2+(cloudRand()-.5)*.22;
+ const radius=270+cloudRand()*170;
+ const x=Math.cos(a)*radius,z=Math.sin(a)*radius;
+ const cloud=new THREE.Sprite(cloudMaterial);
+ cloud.position.set(x,112+cloudRand()*54,z);
+ const width=100+cloudRand()*115;
+ cloud.scale.set(width,25+cloudRand()*24,1);
+ cloud.material=cloudMaterial;
+ cloud.userData={baseX:x,baseY:cloud.position.y,baseZ:z,
+  phase:cloudRand()*Math.PI*2,drift:1.1+cloudRand()*.8};
+ scene.add(cloud);alpineClouds.push(cloud);
+}
+window.__SUMMIT_CLOUD_LAYER_COUNT__=alpineClouds.length;
+
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1800 );
 camera.position.set(0, 16, 28);
 
@@ -1459,6 +1500,13 @@ function frame(){
   mist.position.x=mist.userData.baseX+Math.sin(drift)*5;
   mist.position.y=mist.userData.baseY+Math.sin(drift*.7)*.8;
   mist.position.z=mist.userData.baseZ+Math.cos(drift*.55)*3;
+ }
+ // Upper cloud wisps drift independently to avoid a static painted sky.
+ for(const cloud of alpineClouds){
+  const drift=clock.elapsedTime*.035*cloud.userData.drift+cloud.userData.phase;
+  cloud.position.x=cloud.userData.baseX+Math.sin(drift)*10;
+  cloud.position.y=cloud.userData.baseY+Math.sin(drift*.8)*1.4;
+  cloud.position.z=cloud.userData.baseZ+Math.cos(drift*.65)*7;
  }
  target.copy(rider.position).add(new THREE.Vector3(forwardX*lookAhead,1.15+state.air*.12,forwardZ*lookAhead));
  follow.copy(rider.position).add(camOffset);
