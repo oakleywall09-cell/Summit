@@ -10,12 +10,13 @@ on:
       - "src/style.css"
       - "index.html"
       - "tests/visual-test.cjs"
+      - ".github/workflows/visual-test.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: summit-browser-tests
+  group: summit-browser-tests-final
   cancel-in-progress: false
 
 jobs:
