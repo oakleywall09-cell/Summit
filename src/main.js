@@ -174,6 +174,7 @@ const terrain = (x,z) => {
   // Cirque headwalls and stepped rock bands create sharper alpine breaks.
   const cirqueWest=10*Math.exp(-Math.pow((Math.hypot(x+72,z+93)-54)/8,2));
   const cirqueEast=8*Math.exp(-Math.pow((Math.hypot(x-91,z+95)-62)/9,2));
+  const massif=crown+westPeak+eastPeak+farPeak+southShoulder+spine+westBowl+eastBowl+centralGully;
   const cliffBands=(Math.sin((x*.19+z*.11)+valueNoise(x,z,34)*2.4)>.82?1:0)*
     Math.max(0,Math.min(1,(massif-25)/48))*2.2;
   const massifTotal=massif+sculptedRidges+cirqueWest+cirqueEast+cliffBands;
