@@ -1,5 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+import { Sky } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/objects/Sky.js';
 
 const canvas = document.querySelector('#game');
 const isTouchDevice = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
@@ -54,8 +55,19 @@ alpineEnv.mapping=THREE.EquirectangularReflectionMapping;
 alpineEnv.colorSpace=THREE.SRGBColorSpace;
 scene.environment=alpineEnv;
 scene.environmentIntensity=.72;
-scene.background=alpineEnv;
+scene.background=new THREE.Color(0x9cb9cf);
 scene.backgroundIntensity=.82;
+// Physically based atmospheric scattering: daylight gradient, haze and solar disc.
+const sky=new Sky();
+sky.scale.setScalar(450000);
+sky.material.depthWrite=false;
+sky.renderOrder=-10;
+sky.material.uniforms.turbidity.value=7.2;
+sky.material.uniforms.rayleigh.value=2.35;
+sky.material.uniforms.mieCoefficient.value=.0042;
+sky.material.uniforms.mieDirectionalG.value=.82;
+sky.material.uniforms.sunPosition.value.copy(new THREE.Vector3(-180,260,120).normalize());
+scene.add(sky);
 
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1800 );
 camera.position.set(0, 16, 28);
@@ -76,20 +88,7 @@ sun.target.position.set(0,0,-100);
 sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun.target);
 scene.add(sun);
-// A visible solar disc and broad atmospheric halo aligned with the key light.
-const sunDirection=sun.position.clone().normalize();
-const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(10,24,16),new THREE.MeshBasicMaterial({color:0xfff4d7,toneMapped:false}));
-sunDisc.position.copy(sunDirection).multiplyScalar(820);scene.add(sunDisc);
-const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=256;
-const glowCtx=glowCanvas.getContext('2d');
-const glowGradient=glowCtx.createRadialGradient(128,128,3,128,128,124);
-glowGradient.addColorStop(0,'rgba(255,250,226,.85)');
-glowGradient.addColorStop(.12,'rgba(255,239,201,.42)');
-glowGradient.addColorStop(.42,'rgba(255,235,195,.12)');
-glowGradient.addColorStop(1,'rgba(255,235,195,0)');
-glowCtx.fillStyle=glowGradient;glowCtx.fillRect(0,0,256,256);
-const sunHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glowCanvas),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
-sunHalo.position.copy(sunDirection).multiplyScalar(810);sunHalo.scale.set(150,150,1);scene.add(sunHalo);
+// The Sky shader renders the solar disc and atmospheric scattering.
 
 const mat = (color, roughness=1, metalness=0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const snowMat = new THREE.MeshPhysicalMaterial({ color: 0xe5edf1, roughness: 0.82, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.62, envMapIntensity: 0.9 });
@@ -197,26 +196,26 @@ terrainColors.needsUpdate = true;
 
 // Fine-grain snow surface texture generated locally; no external asset dependency.
 const snowCanvas = document.createElement('canvas');
-snowCanvas.width = snowCanvas.height = 256;
+snowCanvas.width = snowCanvas.height = 512;
 const snowCtx = snowCanvas.getContext('2d');
 snowCtx.fillStyle = '#e9f1f4';
 snowCtx.fillRect(0,0,256,256);
 let snowSeed = 4137;
 const snowRand = () => { snowSeed=(snowSeed*1664525+1013904223)>>>0; return snowSeed/4294967296; };
-for (let i=0; i<12500; i++) {
+for (let i=0; i<52000; i++) {
   const v = Math.floor(190 + snowRand()*55);
   snowCtx.fillStyle = `rgba(${v},${v+Math.min(255-v,5)},${Math.min(255,v+8)},${0.10+snowRand()*.20})`;
   const r = .35 + snowRand()*1.15;
   snowCtx.beginPath(); snowCtx.arc(snowRand()*256,snowRand()*256,r,0,Math.PI*2); snowCtx.fill();
 }
 // Fine wind-polished striations and shallow powder ripples, kept low contrast.
-for(let i=0;i<520;i++){
+for(let i=0;i<1750;i++){
  const x=snowRand()*256,y=snowRand()*256,len=5+snowRand()*34;
  snowCtx.strokeStyle=`rgba(255,255,255,${.025+snowRand()*.075})`;
  snowCtx.lineWidth=.35+snowRand()*.85;
  snowCtx.beginPath();snowCtx.moveTo(x,y);snowCtx.quadraticCurveTo(x+len*.48,y+(snowRand()-.5)*2,x+len,y+(snowRand()-.5)*3);snowCtx.stroke();
 }
-for(let i=0;i<160;i++){
+for(let i=0;i<520;i++){
  const x=snowRand()*256,y=snowRand()*256;
  snowCtx.fillStyle=`rgba(111,139,151,${.018+snowRand()*.035})`;
  snowCtx.beginPath();snowCtx.ellipse(x,y,2+snowRand()*8,.45+snowRand()*.8,-.08,0,Math.PI*2);snowCtx.fill();
@@ -1043,9 +1042,22 @@ function frame(){
  rider.rotation.x=THREE.MathUtils.clamp(-slopeZ*.12,-.28,.28)+Math.sin(clock.elapsedTime*10)*Math.min(state.speed/36,.12);
  // Lean into the turn and articulate the board/skis with the carve.
  const carve=state.turn*Math.min(state.speed/28,1);
- fallbackRider.rotation.z=THREE.MathUtils.damp(fallbackRider.rotation.z,-carve*.22,8,dt);
- board.rotation.z=THREE.MathUtils.damp(board.rotation.z,-carve*.08,8,dt);
- skiGroup.rotation.z=THREE.MathUtils.damp(skiGroup.rotation.z,-carve*.045,8,dt);
+ fallbackRider.rotation.z=THREE.MathUtils.damp(fallbackRider.rotation.z,-carve*.27,8,dt);
+ const movementCycle=clock.elapsedTime*(3.5+state.speed*.13);
+ for(const joint of fallbackArms)joint.mesh.rotation.z=joint.side*.7-carve*.16+Math.sin(movementCycle+joint.side)*.035*Math.min(state.speed/12,1);
+ for(const joint of fallbackLegs)joint.mesh.rotation.z=joint.side*.025+carve*.06;
+ for(const mixer of riderMixers)mixer.update(dt);
+ const activeModel=riderModels[state.mode==='SNOWBOARD'?'snowboard':'skier'];
+ if(activeModel){
+  const edgeLean=-carve*(state.mode==='SKI'?.27:.34);
+  activeModel.rotation.z=THREE.MathUtils.damp(activeModel.rotation.z,edgeLean,8,dt);
+  activeModel.rotation.x=THREE.MathUtils.damp(activeModel.rotation.x,Math.sin(movementCycle)*Math.min(state.speed/55,.045)-state.air*.025,6,dt);
+  activeModel.position.y=THREE.MathUtils.damp(activeModel.position.y,Math.sin(movementCycle*1.7)*.018*Math.min(state.speed/8,1),7,dt);
+ }
+ board.rotation.z=THREE.MathUtils.damp(board.rotation.z,-carve*.13,8,dt);
+ board.rotation.x=THREE.MathUtils.damp(board.rotation.x,-slopeZ*.035,6,dt);
+ skiGroup.rotation.z=THREE.MathUtils.damp(skiGroup.rotation.z,-carve*.055,8,dt);
+ skiGroup.rotation.x=THREE.MathUtils.damp(skiGroup.rotation.x,-slopeZ*.035,6,dt);
  // Emit a short, wind-dispersing plume from the downhill edge while carving.
  sprayClock+=dt;
  if(state.speed>7&&state.air===0&&Math.abs(state.turn)>.12&&sprayClock>.018){
@@ -1070,11 +1082,17 @@ function frame(){
  sprayGeometry.attributes.position.needsUpdate=true;
  updateSnowfall(dt,clock.elapsedTime);
  checkTreeImpact(dt);
- const camOffset=new THREE.Vector3(Math.sin(state.heading)*10,7+state.speed*.07,Math.cos(state.heading)*15);
- target.copy(rider.position).add(new THREE.Vector3(0,1.2,0));
+ // Speed-sensitive chase camera: lead the rider into the fall line and bank through turns.
+ const lookAhead=3.5+state.speed*.24;
+ const camDistance=14+Math.min(state.speed,42)*.075;
+ const camHeight=7.2+state.speed*.065+Math.max(0,slopeZ)*.18;
+ const camOffset=new THREE.Vector3(Math.sin(state.heading)*camDistance,camHeight,Math.cos(state.heading)*camDistance);
+ target.copy(rider.position).add(new THREE.Vector3(forwardX*lookAhead,1.15+state.air*.12,forwardZ*lookAhead));
  follow.copy(rider.position).add(camOffset);
- camera.position.lerp(follow,1-Math.pow(.001,dt));
+ camera.position.lerp(follow,1-Math.pow(.0008,dt));
  camera.lookAt(target);
+ const cameraBank=-state.turn*Math.min(state.speed/34,1)*.035;
+ camera.rotateZ(THREE.MathUtils.damp(camera.rotation.z,cameraBank,3.8,dt)-camera.rotation.z);
  camera.fov=THREE.MathUtils.damp(camera.fov,62+Math.min(state.speed,42)*.20,2.8,dt);
  camera.updateProjectionMatrix();
  document.querySelector('#speed').textContent=Math.round(state.speed*3.6);
