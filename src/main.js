@@ -1043,6 +1043,7 @@ document.querySelector('#play-button').addEventListener('click',()=>{
   menu.classList.add('hidden');
   document.body.classList.remove('menu-open');
   document.body.dataset.gameStarted='true';
+  canvas.focus();
   // Keep the heavy WebGL scene idle behind the title screen. Start the render
   // loop only when the player enters the mountain, preserving battery and GPU.
   if(!gameLoopStarted){gameLoopStarted=true;frame();}
