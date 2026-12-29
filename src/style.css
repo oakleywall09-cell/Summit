@@ -30,4 +30,4 @@ body.menu-open .topbar,body.menu-open .hud,body.menu-open .bottom,body.menu-open
 @media (max-width:430px){.hud{gap:8px;padding:9px 10px}.metric strong{font-size:19px}.metric small,.metric em{font-size:7px}.metric .mode{font-size:11px}.divider{height:30px}#touch-controls{inset:auto 10px 104px}.touch-steer button{width:54px;height:54px}.touch-action{grid-template-columns:repeat(2,62px)}.touch-action button{height:44px}}
 
 /* Explicit post-menu state avoids the HUD inheriting a hidden transition state. */
-body:not(.menu-open) .hud{opacity:1;visibility:visible}
+body:not(.menu-open) .hud{opacity:1;visibility:visible;transition:none}
