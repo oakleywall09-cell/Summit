@@ -16,3 +16,5 @@ Parallel local model streaming validation, 2026-12-28.
 1798504192744
 physics-1798504201646
 Browser test reliability pass: wait for mobile menu readiness, lower software-rendered test resolution, and serialize browser runs. 2026-12-28.
+
+Visual polish pass: drifting cloud layers, wind-carved snow microstructure and refined atmospheric lighting. 2026-12-29.
