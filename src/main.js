@@ -820,7 +820,7 @@ const fallbackRider=new THREE.Group();rider.add(fallbackRider);
 const riderModels={snowboard:null,skier:null};
 const riderMixers=[];
 const riderRigControllers=[];
-const fallbackArms=[],fallbackLegs=[];
+const fallbackArms=[],fallbackLegs=[],fallbackElbows=[],fallbackKnees=[];
 const board=new THREE.Mesh(new THREE.BoxGeometry(1.0,.12,3.2),orangeMat);board.position.y=.12;board.castShadow=true;fallbackRider.add(board);
 const skiGroup=new THREE.Group();fallbackRider.add(skiGroup);
 for(const side of [-1,1]){
@@ -836,18 +836,42 @@ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,5,10),jacketMat);tor
 const hips=new THREE.Mesh(new THREE.BoxGeometry(.72,.42,.5),pantsMat);hips.position.set(0,1.05,0);fallbackRider.add(hips);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),helmetMat);head.position.set(0,2.55,-.05);head.castShadow=true;fallbackRider.add(head);
 const visor=new THREE.Mesh(new THREE.BoxGeometry(.53,.13,.12),blackMat);visor.position.set(0,2.58,.28);fallbackRider.add(visor);
+const goggleLens=new THREE.Mesh(new THREE.BoxGeometry(.48,.15,.075),glassMat);goggleLens.position.set(0,2.58,.345);fallbackRider.add(goggleLens);
+const goggleBand=new THREE.Mesh(new THREE.BoxGeometry(.72,.075,.06),blackMat);goggleBand.position.set(0,2.58,-.015);fallbackRider.add(goggleBand);
+// Jacket construction details: front zip, chest pockets, shoulder seams and a compact pack.
+const zipper=new THREE.Mesh(new THREE.BoxGeometry(.035,.72,.025),blackMat);zipper.position.set(0,1.66,.47);fallbackRider.add(zipper);
+for(const side of [-1,1]){
+ const pocket=new THREE.Mesh(new THREE.BoxGeometry(.19,.24,.035),orangeMat);
+ pocket.position.set(side*.27,1.48,.455);fallbackRider.add(pocket);
+ const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.24,12,9),jacketMat);
+ shoulder.position.set(side*.43,1.99,0);shoulder.scale.set(1,.82,1);fallbackRider.add(shoulder);
+}
+const pack=new THREE.Group();pack.position.set(0,1.76,-.43);fallbackRider.add(pack);
+const packBody=new THREE.Mesh(new THREE.BoxGeometry(.56,.78,.25),pantsMat);packBody.castShadow=true;pack.add(packBody);
+for(const side of [-1,1]){
+ const strap=new THREE.Mesh(new THREE.BoxGeometry(.09,.76,.07),orangeMat);
+ strap.position.set(side*.22,0,.15);pack.add(strap);
+}
 for(const side of [-1,1]){
  const legPivot=new THREE.Group();legPivot.position.set(side*.24,1.02,.08);fallbackRider.add(legPivot);
- const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.75,5,9),pantsMat);
- leg.position.y=-.40;leg.castShadow=true;legPivot.add(leg);fallbackLegs.push({pivot:legPivot,side});
- const boot=new THREE.Mesh(new THREE.BoxGeometry(.29,.22,.48),blackMat);
- boot.position.set(0,-.82,.12);boot.castShadow=true;legPivot.add(boot);
+ const upperLeg=new THREE.Mesh(new THREE.CapsuleGeometry(.155,.43,5,9),pantsMat);
+ upperLeg.position.y=-.22;upperLeg.castShadow=true;legPivot.add(upperLeg);
+ const kneePivot=new THREE.Group();kneePivot.position.set(0,-.44,0);legPivot.add(kneePivot);
+ fallbackLegs.push({pivot:legPivot,side});fallbackKnees.push({pivot:kneePivot,side});
+ const kneePad=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),blackMat);kneePad.position.set(0,-.01,.13);kneePivot.add(kneePad);
+ const lowerLeg=new THREE.Mesh(new THREE.CapsuleGeometry(.125,.39,5,9),pantsMat);lowerLeg.position.y=-.20;lowerLeg.castShadow=true;kneePivot.add(lowerLeg);
+ const boot=new THREE.Mesh(new THREE.BoxGeometry(.31,.24,.5),blackMat);
+ boot.position.set(0,-.43,.16);boot.castShadow=true;kneePivot.add(boot);
+ const bootToe=new THREE.Mesh(new THREE.BoxGeometry(.30,.11,.19),darkRock);bootToe.position.set(0,-.43,.39);kneePivot.add(bootToe);
  const armPivot=new THREE.Group();armPivot.position.set(side*.48,2.03,.02);fallbackRider.add(armPivot);
- const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.72,5,9),jacketMat);
- arm.position.y=-.35;arm.castShadow=true;armPivot.add(arm);fallbackArms.push({pivot:armPivot,side});
- const glove=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),blackMat);
- glove.position.set(0,-.77,.04);armPivot.add(glove);
+ const upperArm=new THREE.Mesh(new THREE.CapsuleGeometry(.135,.42,5,9),jacketMat);upperArm.position.y=-.21;upperArm.castShadow=true;armPivot.add(upperArm);
+ const elbowPivot=new THREE.Group();elbowPivot.position.set(0,-.42,0);armPivot.add(elbowPivot);
+ fallbackArms.push({pivot:armPivot,side});fallbackElbows.push({pivot:elbowPivot,side});
+ const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.39,5,9),jacketMat);forearm.position.y=-.20;forearm.castShadow=true;elbowPivot.add(forearm);
+ const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.09,10),blackMat);cuff.position.y=-.39;elbowPivot.add(cuff);
+ const glove=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),blackMat);glove.position.set(0,-.48,.04);elbowPivot.add(glove);
 }
+window.__SUMMIT_RIDER_RIG_READY__=fallbackArms.length===2&&fallbackElbows.length===2&&fallbackLegs.length===2&&fallbackKnees.length===2;
 rider.position.set(18,terrain(18,-195)+.2,-195);rider.rotation.y=Math.PI;scene.add(rider);
 
 const state={speed:0,heading:Math.PI,mode:'SNOWBOARD',air:0,airVelocity:0,turn:0,wasJump:false};
@@ -880,17 +904,28 @@ function loadRiderModel(kind,url){
     rigBones.push({bone:node,role,base:node.rotation.clone(),phase:hash2(node.id,kind.length)*Math.PI*2});
    }
   });
+  const clipCount=gltf.animations?.length||0;
+  window.__SUMMIT_RIDER_MODELS_LOADED__=(window.__SUMMIT_RIDER_MODELS_LOADED__||0)+1;
+  window.__SUMMIT_RIDER_BONES_LOADED__=(window.__SUMMIT_RIDER_BONES_LOADED__||0)+rigBones.length;
+  window.__SUMMIT_RIDER_CLIPS_LOADED__=(window.__SUMMIT_RIDER_CLIPS_LOADED__||0)+clipCount;
+  if(!rigBones.length&&!clipCount){
+   // The bundled Mint character files are static single-mesh exports, not
+   // rigged athletes. Keep the source assets as references and use the
+   // articulated in-game athlete rig rather than pretending they are animated.
+   window.__SUMMIT_RIDER_STATIC_MODELS__=(window.__SUMMIT_RIDER_STATIC_MODELS__||0)+1;
+   console.info('SUMMIT static source mesh checked; articulated athlete rig active:',kind);
+   fallbackRider.visible=true;
+   return;
+  }
   rider.add(model);
   riderModels[kind]=model;
-  if(gltf.animations&&gltf.animations.length){
+  if(clipCount){
    const mixer=new THREE.AnimationMixer(model);
    gltf.animations.forEach(clip=>mixer.clipAction(clip).play());
    riderMixers.push(mixer);
   }
   if(rigBones.length)riderRigControllers.push({kind,bones:rigBones});
-  window.__SUMMIT_RIDER_MODELS_LOADED__=(window.__SUMMIT_RIDER_MODELS_LOADED__||0)+1;
-  window.__SUMMIT_RIDER_BONES_LOADED__=(window.__SUMMIT_RIDER_BONES_LOADED__||0)+rigBones.length;
-  window.__SUMMIT_RIDER_CLIPS_LOADED__=(window.__SUMMIT_RIDER_CLIPS_LOADED__||0)+(gltf.animations?.length||0);
+  window.__SUMMIT_RIDER_RIGGED_MODELS__=(window.__SUMMIT_RIDER_RIGGED_MODELS__||0)+1;
   model.visible=state.mode===(kind==='snowboard'?'SNOWBOARD':'SKI');
   fallbackRider.visible=!riderModels[state.mode==='SNOWBOARD'?'snowboard':'skier'];
   console.info('SUMMIT loaded CC0 rider model:',kind);
@@ -1199,12 +1234,19 @@ function frame(){
  fallbackRider.rotation.z=THREE.MathUtils.damp(fallbackRider.rotation.z,-carve*.27,8,dt);
  const movementCycle=clock.elapsedTime*(3.5+state.speed*.13);
  for(const joint of fallbackArms){
-  joint.pivot.rotation.z=joint.side*(.48+Math.sin(movementCycle*.5+joint.side)*.045)-carve*.20;
+  joint.pivot.rotation.z=joint.side*(.46+Math.sin(movementCycle*.5+joint.side)*.045)-carve*.20;
   joint.pivot.rotation.x=.12+Math.sin(movementCycle+joint.side)*.045*Math.min(state.speed/12,1);
+ }
+ for(const joint of fallbackElbows){
+  joint.pivot.rotation.x=.12+Math.sin(movementCycle*.8+joint.side)*.055+state.air*.02;
+  joint.pivot.rotation.z=-joint.side*.10+carve*.08;
  }
  for(const joint of fallbackLegs){
   joint.pivot.rotation.z=joint.side*.035+carve*.075;
   joint.pivot.rotation.x=.10+Math.sin(movementCycle+joint.side)*.035*Math.min(state.speed/10,1);
+ }
+ for(const joint of fallbackKnees){
+  joint.pivot.rotation.x=.16+Math.sin(movementCycle+joint.side)*.04+state.air*.04;
  }
  for(const mixer of riderMixers)mixer.update(dt);
  for(const rig of riderRigControllers){
