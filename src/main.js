@@ -54,7 +54,7 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffedcf, 3.15);
 sun.position.set(-180, 260, 120);
 sun.castShadow = true;
-sun.shadow.mapSize.set(isTouchDevice ? 2048 : 4096, isTouchDevice ? 2048 : 4096);
+sun.shadow.mapSize.set(isTouchDevice ? 1024 : 3072, isTouchDevice ? 1024 : 3072);
 sun.shadow.camera.left = -185; sun.shadow.camera.right = 185;
 sun.shadow.camera.top = 185; sun.shadow.camera.bottom = -185;
 sun.shadow.camera.near = 1; sun.shadow.camera.far = 650;
@@ -680,7 +680,7 @@ const state={speed:0,heading:Math.PI,mode:'SNOWBOARD',air:0,airVelocity:0,turn:0
 
 // Realistic CC0 rider models. The original procedural rider remains as a
 // reliable fallback if either remote GLB cannot be fetched.
-function loadRiderModel(kind,url,fallbackUrl=null){
+function loadRiderModel(kind,url){
  const loader=new GLTFLoader();
  loader.load(url,gltf=>{
   const model=gltf.scene;
@@ -704,16 +704,11 @@ function loadRiderModel(kind,url,fallbackUrl=null){
   fallbackRider.visible=!riderModels[state.mode==='SNOWBOARD'?'snowboard':'skier'];
   console.info('SUMMIT loaded CC0 rider model:',kind);
  },undefined,error=>{
-  if(fallbackUrl){
-   console.warn('SUMMIT local rider asset unavailable; trying hosted copy:',kind,error);
-   loadRiderModel(kind,fallbackUrl,null);
-  }else{
-   console.warn('SUMMIT rider model failed; procedural rider remains active:',kind,error);
-  }
+  console.warn('SUMMIT local rider model failed; procedural rider remains active:',kind,error);
  });
 }
-loadRiderModel('snowboard','./assets/models/snowboarder-character.glb','https://mint.gg/free-3d-models/download/snowboarder-character.glb');
-loadRiderModel('skier','./assets/models/skier-character.glb','https://mint.gg/free-3d-models/download/skier-character.glb');
+loadRiderModel('snowboard','./assets/models/snowboarder-character.glb');
+loadRiderModel('skier','./assets/models/skier-character.glb');
 
 const keys=new Set();
 // Touch buttons feed the same input state as keyboard controls.
@@ -825,7 +820,7 @@ function updateTracks(dt){
 
 // Individual wind-driven snowflakes. Each flake has its own position and
 // velocity; flakes that meet a tree canopy settle and remain there.
-const flakeCount=1900;
+const flakeCount=isTouchDevice?650:1500;
 const flakePositions=new Float32Array(flakeCount*3);
 const flakeVelocity=new Float32Array(flakeCount*3);
 const flakeStuck=new Uint8Array(flakeCount);
