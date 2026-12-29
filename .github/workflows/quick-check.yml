@@ -1,0 +1,26 @@
+name: SUMMIT quick source checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/main.js"
+      - "tests/quick-check.cjs"
+      - ".github/workflows/quick-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --input-type=module --check < src/main.js
+      - name: Check rendering and track integration
+        run: node tests/quick-check.cjs
