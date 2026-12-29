@@ -366,35 +366,35 @@ terrainColors.needsUpdate = true;
 
 // Fine-grain snow surface texture generated locally; no external asset dependency.
 const snowCanvas = document.createElement('canvas');
-snowCanvas.width = snowCanvas.height = 512;
+snowCanvas.width = snowCanvas.height = 1024;
 const snowCtx = snowCanvas.getContext('2d');
 snowCtx.fillStyle = '#e9f1f4';
-snowCtx.fillRect(0,0,512,512);
+snowCtx.fillRect(0,0,1024,1024);
 let snowSeed = 4137;
 const snowRand = () => { snowSeed=(snowSeed*1664525+1013904223)>>>0; return snowSeed/4294967296; };
-for (let i=0; i<52000; i++) {
+for (let i=0; i<104000; i++) {
   const v = Math.floor(190 + snowRand()*55);
   snowCtx.fillStyle = `rgba(${v},${v+Math.min(255-v,5)},${Math.min(255,v+8)},${0.10+snowRand()*.20})`;
   const r = .35 + snowRand()*1.15;
-  snowCtx.beginPath(); snowCtx.arc(snowRand()*512,snowRand()*256,r,0,Math.PI*2); snowCtx.fill();
+  snowCtx.beginPath(); snowCtx.arc(snowRand()*1024,snowRand()*512,r,0,Math.PI*2); snowCtx.fill();
 }
 // Fine wind-polished striations and shallow powder ripples, kept low contrast.
-for(let i=0;i<1750;i++){
- const x=snowRand()*256,y=snowRand()*256,len=5+snowRand()*34;
+for(let i=0;i<3500;i++){
+ const x=snowRand()*512,y=snowRand()*512,len=5+snowRand()*34;
  snowCtx.strokeStyle=`rgba(255,255,255,${.025+snowRand()*.075})`;
  snowCtx.lineWidth=.35+snowRand()*.85;
  snowCtx.beginPath();snowCtx.moveTo(x,y);snowCtx.quadraticCurveTo(x+len*.48,y+(snowRand()-.5)*2,x+len,y+(snowRand()-.5)*3);snowCtx.stroke();
 }
-for(let i=0;i<520;i++){
- const x=snowRand()*256,y=snowRand()*256;
+for(let i=0;i<1040;i++){
+ const x=snowRand()*512,y=snowRand()*512;
  snowCtx.fillStyle=`rgba(111,139,151,${.018+snowRand()*.035})`;
  snowCtx.beginPath();snowCtx.ellipse(x,y,2+snowRand()*8,.45+snowRand()*.8,-.08,0,Math.PI*2);snowCtx.fill();
 }
 // Fine wind-carved sastrugi: broken, gently curved ridges with alternating
 // bright crests and cool lee-side shadows. The restrained contrast keeps the
 // snow readable at distance while adding texture close to the camera.
-for(let i=0;i<1150;i++){
- const x=snowRand()*512,y=snowRand()*512,len=8+snowRand()*48;
+for(let i=0;i<2300;i++){
+ const x=snowRand()*1024,y=snowRand()*1024,len=8+snowRand()*96;
  const bend=(snowRand()-.5)*7,alpha=.018+snowRand()*.042;
  snowCtx.lineWidth=.35+snowRand()*.8;
  snowCtx.strokeStyle=`rgba(255,255,255,${alpha})`;
@@ -406,8 +406,8 @@ for(let i=0;i<1150;i++){
  }
 }
 // Sparse ice grains catch the sun as tiny, non-repeating crystalline flecks.
-for(let i=0;i<1450;i++){
- const x=snowRand()*512,y=snowRand()*512,r=.25+snowRand()*.7;
+for(let i=0;i<2900;i++){
+ const x=snowRand()*1024,y=snowRand()*1024,r=.25+snowRand()*.7;
  snowCtx.fillStyle=`rgba(255,255,255,${.07+snowRand()*.12})`;
  snowCtx.beginPath();snowCtx.moveTo(x,y-r*1.8);snowCtx.lineTo(x+r,y);snowCtx.lineTo(x,y+r*1.8);snowCtx.lineTo(x-r,y);snowCtx.closePath();snowCtx.fill();
 }
@@ -415,7 +415,7 @@ const snowTexture = new THREE.CanvasTexture(snowCanvas);
 snowTexture.wrapS = snowTexture.wrapT = THREE.RepeatWrapping;
 snowTexture.repeat.set(1,1);
 snowTexture.colorSpace = THREE.SRGBColorSpace;
-snowTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(),8);
+snowTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(),12);
 const mountainMaterial = new THREE.MeshPhysicalMaterial({
  map:snowTexture,vertexColors:true,roughness:0.88,roughnessMap:snowTexture,
  bumpMap:snowTexture,bumpScale:0.34,metalness:0,clearcoat:0.055,
