@@ -37,6 +37,7 @@ const fs = require('fs');
     const mode=(await page.locator('#mode').textContent()).trim();
     check('C switches discipline',mode==='SKI','Mode: '+mode);
     
+    await page.locator('#game').focus();
     await page.keyboard.down('w');
     await page.waitForTimeout(2500);
     await page.keyboard.up('w');
@@ -49,7 +50,8 @@ const fs = require('fs');
     // Verify the phone layout and on-screen controls in a narrow viewport.
     const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
     mobile.on('pageerror',e=>errors.push('MOBILE PAGE: '+e.stack));
-    await mobile.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:30000});
+    await mobile.goto('http://127.0.0.1:4173/',{waitUntil:'commit',timeout:30000});
+    await mobile.waitForSelector('#touch-controls',{state:'visible',timeout:15000});
     await mobile.waitForTimeout(2500);
     check('Mobile touch controls visible',await mobile.locator('#touch-controls').isVisible());
     await mobile.locator('#play-button').dispatchEvent('click');
