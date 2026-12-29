@@ -326,13 +326,31 @@ float summitNoise(vec2 p) {
                          + summitNoise(summitP * 0.055) * 5.0);
   float summitSlope = 1.0 - abs(normalize(vSummitWorldNormal).y);
   float summitRock = smoothstep(0.24, 0.64, summitSlope);
-  float summitGrain = (summitFine - 0.5) * 0.045 + (summitBroad - 0.5) * 0.025;
-  float summitWindCut = smoothstep(0.90, 0.99, summitWind) * 0.018;
-  diffuseColor.rgb *= 1.0 + summitGrain + summitWindCut;
-  diffuseColor.rgb *= 1.0 - summitRock * (0.018 + (1.0 - summitBroad) * 0.018);`
+  float summitGrain = (summitFine - 0.5) * 0.065 + (summitBroad - 0.5) * 0.035;
+  float summitWindCut = smoothstep(0.78, 0.98, summitWind) * 0.032;
+  float summitWindShadow = smoothstep(0.76, 0.98, -summitWind) * 0.018;
+  float summitStrataNoise = summitNoise(vec2(summitP.x * 0.11 + summitP.y * 0.035, summitP.y * 0.16));
+  float summitRockBands = smoothstep(0.54, 0.72, summitNoise(vec2(summitP.x * 0.075 + summitP.y * 0.19, summitP.y * 0.075)));
+  float summitRockGrain = (summitFine - 0.5) * 0.11 + (summitStrataNoise - 0.5) * 0.055;
+  float summitExposedRock = summitRock * smoothstep(0.18, 0.55, summitRockBands + summitStrataNoise * 0.12);
+  vec3 snowShadowTint = vec3(0.91, 0.96, 1.0);
+  vec3 rockTint = vec3(0.78, 0.81, 0.82);
+  diffuseColor.rgb *= 1.0 + summitGrain + summitWindCut - summitWindShadow;
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * rockTint * (1.0 + summitRockGrain), summitExposedRock * 0.72);
+  diffuseColor.rgb *= mix(vec3(1.0), snowShadowTint, summitWindShadow * (1.0 - summitRock));`
+ );
+ shader.fragmentShader = shader.fragmentShader.replace(
+  '#include <roughnessmap_fragment>',
+  `#include <roughnessmap_fragment>
+  float summitSurfaceSlope = 1.0 - abs(normalize(vSummitWorldNormal).y);
+  float summitSurfaceGrain = summitNoise(vSummitWorldPosition.xz * 1.7);
+  float summitCrust = smoothstep(0.18, 0.62, summitNoise(vSummitWorldPosition.xz * 0.13));
+  roughnessFactor = clamp(roughnessFactor + summitSurfaceSlope * 0.055
+    - summitCrust * 0.035 + summitSurfaceGrain * 0.025, 0.68, 1.0);
+`
  );
 };
-mountainMaterial.customProgramCacheKey = () => 'summit-world-snow-rock-v1';
+mountainMaterial.customProgramCacheKey = () => 'summit-world-snow-rock-v2';
 const mountain = new THREE.Mesh(terrainGeo,mountainMaterial);
 mountain.receiveShadow = true;
 scene.add(mountain);
