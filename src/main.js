@@ -1038,10 +1038,14 @@ function checkTreeImpact(dt){
 
 const menu=document.querySelector('#main-menu');
 document.body.classList.add('menu-open');
+let gameLoopStarted=false;
 document.querySelector('#play-button').addEventListener('click',()=>{
   menu.classList.add('hidden');
   document.body.classList.remove('menu-open');
   document.body.dataset.gameStarted='true';
+  // Keep the heavy WebGL scene idle behind the title screen. Start the render
+  // loop only when the player enters the mountain, preserving battery and GPU.
+  if(!gameLoopStarted){gameLoopStarted=true;frame();}
 });
 const follow=new THREE.Vector3();
 const target=new THREE.Vector3();
@@ -1152,5 +1156,4 @@ function frame(){
  document.querySelector('#elevation').textContent=Math.round(ground)+' m';
  renderer.render(scene,camera);
 }
-frame();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
