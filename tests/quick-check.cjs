@@ -14,8 +14,10 @@ assert(source.includes('flakeVelocity[j+1]=THREE.MathUtils.damp'),'vertical flak
 assert(source.includes('window.__SUMMIT_CLOUD_LAYER_COUNT__=alpineClouds.length'),'high alpine cloud layer is missing');
 assert(source.includes('for(const cloud of alpineClouds)'),'cloud layers are not animated');
 assert(source.includes('float summitSastrugi = sin('),'wind-carved snow shader detail is missing');
-assert(source.includes('for(let i=0;i<1150;i++)'),'fine snow sastrugi texture is missing');
-assert(source.includes('for(let i=0;i<1450;i++)'),'snow crystal flecks are missing');
+assert(source.includes('for(let i=0;i<2300;i++)'),'fine snow sastrugi texture is missing');
+assert(source.includes('snowCanvas.width = snowCanvas.height = 1024;'),'high-resolution snow texture is missing');
+assert(source.includes('for (let i=0; i<104000; i++)'),'dense snow grain texture is missing');
+assert(source.includes('for(let i=0;i<2900;i++)'),'snow crystal flecks are missing');
 assert(source.includes("import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/SSAOPass.js'"),'screen-space ambient occlusion pass is missing');
 assert(source.includes('summitSsao.kernelRadius=15'),'SSAO contact-depth quality settings are missing');
 assert(source.includes('new UnrealBloomPass('),'restrained highlight bloom is missing');
