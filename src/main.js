@@ -1,6 +1,11 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { Sky } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/objects/Sky.js';
+import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js';
+import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/SSAOPass.js';
+import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js';
 
 const canvas = document.querySelector('#game');
 const isTouchDevice = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
@@ -112,6 +117,30 @@ window.__SUMMIT_CLOUD_LAYER_COUNT__=alpineClouds.length;
 
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1800 );
 camera.position.set(0, 16, 28);
+
+// Desktop cinematic pipeline: SSAO restores contact depth around terrain,
+// trees and equipment; restrained bloom only lifts direct sun glints. Mobile
+// keeps the lean forward renderer to protect frame rate and battery.
+let postComposer=null;
+let summitSsao=null;
+if(!isTouchDevice){
+ postComposer=new EffectComposer(renderer);
+ postComposer.addPass(new RenderPass(scene,camera));
+ summitSsao=new SSAOPass(scene,camera,innerWidth,innerHeight);
+ summitSsao.kernelRadius=15;
+ summitSsao.minDistance=.004;
+ summitSsao.maxDistance=.16;
+ postComposer.addPass(summitSsao);
+ const summitBloom=new UnrealBloomPass(
+  new THREE.Vector2(innerWidth,innerHeight),.13,.42,.88
+ );
+ postComposer.addPass(summitBloom);
+ postComposer.addPass(new OutputPass());
+ postComposer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ window.__SUMMIT_POST_PROCESSING__={ssao:true,bloom:true};
+}else{
+ window.__SUMMIT_POST_PROCESSING__={ssao:false,bloom:false};
+}
 
 const hemi = new THREE.HemisphereLight(0xdceafa, 0x53616a, 1.32);
 scene.add(hemi);
@@ -1519,6 +1548,6 @@ function frame(){
  camera.updateProjectionMatrix();
  document.querySelector('#speed').textContent=Math.round(state.speed*3.6);
  document.querySelector('#elevation').textContent=Math.round(ground)+' m';
- renderer.render(scene,camera);
+ if(postComposer)postComposer.render();else renderer.render(scene,camera);
 }
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(postComposer)postComposer.setSize(innerWidth,innerHeight);});
