@@ -89,10 +89,9 @@ def choose_gltf(file_tree):
         return None
     choices.sort(key=lambda item: item[0])
     rank, trail, main = choices[0]
-    branch = file_tree
-    for part in trail[:-1]:
-        branch = branch[int(part)] if isinstance(branch, list) else branch[part]
-    dependencies = branch.get("include", {}) if isinstance(branch, dict) else {}
+    # Poly Haven stores dependencies inside the selected file record
+    # (fileWithIncludes.include), not beside it in the parent directory.
+    dependencies = main.get("include", {}) if isinstance(main, dict) else {}
     files = {}
     for filename, entry in dependencies.items():
         if isinstance(entry, dict) and entry.get("url"):
@@ -147,11 +146,25 @@ def main():
             folder.mkdir(parents=True, exist_ok=True)
             main_name = safe_name(urlparse(main_file["url"]).path)
             download_entry(main_file, folder / main_name)
+            downloaded_dependencies = set()
             for filename, entry in dependencies.items():
                 relative = Path(filename)
                 if relative.is_absolute() or ".." in relative.parts:
-                    continue
+                    raise ValueError(f"Unsafe dependency path: {filename}")
                 download_entry(entry, folder / relative)
+                downloaded_dependencies.add(relative.as_posix())
+            # Refuse to publish a model whose glTF still points at missing
+            # binary buffers or image maps.
+            gltf_data = json.loads((folder / main_name).read_text())
+            for dependency in gltf_data.get("buffers", []) + gltf_data.get("images", []):
+                uri = dependency.get("uri", "")
+                if not uri or uri.startswith("data:"):
+                    continue
+                relative = Path(unquote(uri))
+                if relative.is_absolute() or ".." in relative.parts:
+                    raise ValueError(f"Unsafe glTF URI: {uri}")
+                if not (folder / relative).is_file():
+                    raise ValueError(f"Missing glTF dependency: {uri}")
             record = {
                 "slug": slug,
                 "name": info.get("name", slug),
