@@ -21,5 +21,8 @@ assert(source.includes('summitSsao.kernelRadius=15'),'SSAO contact-depth quality
 assert(source.includes('new UnrealBloomPass('),'restrained highlight bloom is missing');
 assert(source.includes('if(postComposer)postComposer.render();else renderer.render(scene,camera);'),'desktop cinematic pipeline is not used by the render loop');
 assert(source.includes('window.__SUMMIT_POST_PROCESSING__={ssao:true,bloom:true}'),'post-processing diagnostic is missing');
+assert(source.includes("import { ShaderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js'"),'cinematic color-grade pass is missing');
+assert(source.includes('window.__SUMMIT_CINEMATIC_GRADE__=true'),'cinematic grade diagnostic is missing');
+assert(source.includes('const alpineFill=new THREE.DirectionalLight(0xc8def0,.42)'),'cool alpine shadow fill is missing');
 assert(frame.includes('riderShadow.position.set(rider.position.x,ground+.025,rider.position.z)'),'athlete contact shadow does not follow terrain');
 console.log('SUMMIT quick checks passed: syntax, carved track ribbon, live track update, valley mist, dynamic shadows and athlete contact shadow.');
