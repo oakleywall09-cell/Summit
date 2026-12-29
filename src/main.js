@@ -1090,6 +1090,7 @@ function addTrackSegment(){
  }
  if(trackEntries.length>=trackCapacity)trackEntries.shift();
  trackEntries.push({age:0,points:lanes});
+ window.__SUMMIT_TRACK_SAMPLES__=trackEntries.length;
  rebuildTrackRibbon();
 }
 function updateTracks(dt){
@@ -1370,6 +1371,7 @@ function frame(){
  sun.target.position.set(rider.position.x,rider.position.y-2,rider.position.z-70);
  sun.position.set(rider.position.x-180,rider.position.y+260,rider.position.z+120);
  sun.target.updateMatrixWorld();
+ window.__SUMMIT_SHADOW_UPDATES__=(window.__SUMMIT_SHADOW_UPDATES__||0)+1;
  for(const mist of valleyMist){
   const drift=clock.elapsedTime*mist.userData.drift+mist.userData.phase;
   mist.position.x=mist.userData.baseX+Math.sin(drift)*5;
