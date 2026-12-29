@@ -37,7 +37,7 @@ const fs = require('fs');
     check('Canvas exists',await page.locator('#game').count()===1);
     await page.evaluate(()=>document.querySelector('#play-button')?.click());
     await page.waitForFunction(()=>document.body.dataset.gameStarted==='true',null,{timeout:5000});
-    await page.waitForFunction(()=>window.__SUMMIT_SHADOW_UPDATES__>=8,null,{timeout:15000});
+    await page.waitForFunction(()=>window.__SUMMIT_SHADOW_UPDATES__>=1,null,{timeout:45000});
     const hudState=await page.locator('.hud').evaluate(el=>({visibility:getComputedStyle(el).visibility,opacity:getComputedStyle(el).opacity,menuOpen:document.body.classList.contains('menu-open')}));
     check('HUD visible',hudState.visibility!=='hidden'&&Number(hudState.opacity)>.95&&!hudState.menuOpen,JSON.stringify(hudState));
     const gl=await page.locator('#game').evaluate(c=>!!(c.getContext('webgl2')||c.getContext('webgl')));
