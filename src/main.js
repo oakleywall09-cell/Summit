@@ -670,11 +670,12 @@ async function loadAlpineDetailLibrary(){
     }
     if(!found)continue;
     const instance=source.clone(true);
-    instance.scale.setScalar(scale*(.78+rand()*.46));
+    const instanceScale=scale*(.78+rand()*.46);
+    instance.scale.setScalar(instanceScale);
     instance.position.set(
-     x-(bounds.min.x+bounds.max.x)*.5*scale,
-     y-bounds.min.y*scale,
-     z-(bounds.min.z+bounds.max.z)*.5*scale
+     x-(bounds.min.x+bounds.max.x)*.5*instanceScale,
+     y-bounds.min.y*instanceScale,
+     z-(bounds.min.z+bounds.max.z)*.5*instanceScale
     );
     instance.rotation.y=rand()*Math.PI*2;
     if(!tree&&!shrub){instance.rotation.x+=(rand()-.5)*.16;instance.rotation.z+=(rand()-.5)*.13;}
