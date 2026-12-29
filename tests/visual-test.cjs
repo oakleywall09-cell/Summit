@@ -42,6 +42,8 @@ const fs = require('fs');
     check('HUD visible',hudState.visibility!=='hidden'&&Number(hudState.opacity)>.95&&!hudState.menuOpen,JSON.stringify(hudState));
     const gl=await page.locator('#game').evaluate(c=>!!(c.getContext('webgl2')||c.getContext('webgl')));
     check('WebGL context',gl);
+    const cinematic=await page.evaluate(()=>({post:window.__SUMMIT_POST_PROCESSING__,grade:window.__SUMMIT_CINEMATIC_GRADE__===true}));
+    check('Desktop cinematic SSAO, bloom and color grade',cinematic.post?.ssao===true&&cinematic.post?.bloom===true&&cinematic.grade,JSON.stringify(cinematic));
     
     
     await page.keyboard.press('c');
