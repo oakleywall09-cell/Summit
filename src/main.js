@@ -124,6 +124,7 @@ camera.position.set(0, 16, 28);
 // keeps the lean forward renderer to protect frame rate and battery.
 let postComposer=null;
 let summitSsao=null;
+let summitGrade=null;
 if(!isTouchDevice){
  postComposer=new EffectComposer(renderer);
  postComposer.addPass(new RenderPass(scene,camera));
@@ -136,7 +137,7 @@ if(!isTouchDevice){
   new THREE.Vector2(innerWidth,innerHeight),.13,.42,.88
  );
  postComposer.addPass(summitBloom);
- const summitGrade=new ShaderPass({
+ summitGrade=new ShaderPass({
   uniforms:{
    tDiffuse:{value:null},
    uTime:{value:0},
