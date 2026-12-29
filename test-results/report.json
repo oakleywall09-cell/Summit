@@ -2,61 +2,12 @@
   "checks": [
     {
       "name": "210 procedural detail variants",
-      "pass": true,
-      "detail": "Variants: 210"
-    },
-    {
-      "name": "Primary local scenery models load",
-      "pass": true,
-      "detail": "Loaded 252 pine and boulder instances"
-    },
-    {
-      "name": "Broken bulk asset library disabled",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "SUMMIT page title",
-      "pass": true,
-      "detail": "SUMMIT — Mountain Freeride"
-    },
-    {
-      "name": "Main menu visible",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "Canvas exists",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "HUD visible",
-      "pass": true,
-      "detail": "{\"visibility\":\"visible\",\"opacity\":\"1\",\"menuOpen\":false}"
-    },
-    {
-      "name": "WebGL context",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "C switches discipline",
-      "pass": true,
-      "detail": "Mode: SKI"
-    },
-    {
-      "name": "W accelerates rider",
       "pass": false,
-      "detail": "Speed: 0 km/h"
-    },
-    {
-      "name": "R reset key received",
-      "pass": true,
-      "detail": ""
+      "detail": "Variants: undefined"
     }
   ],
   "errors": [
-    "TEST: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:4173/\", waiting until \"domcontentloaded\"\n\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:52:18"
+    "PAGE: ReferenceError: massif is not defined\n    at terrain (http://127.0.0.1:4173/src/main.js:178:28)\n    at http://127.0.0.1:4173/src/main.js:190:15",
+    "TEST: page.waitForFunction: Timeout 90000ms exceeded.\n    at /home/runner/work/Summit/Summit/tests/visual-test.cjs:19:16"
   ]
 }
