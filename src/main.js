@@ -85,7 +85,7 @@ for(const [x,y,rx,ry,alpha] of cloudBlobs){
  g.addColorStop(.42,`rgba(235,244,249,${alpha*.72})`);
  g.addColorStop(.78,`rgba(221,235,243,${alpha*.22})`);
  g.addColorStop(1,'rgba(221,235,243,0)');
- cloudCtx.fillStyle=g;cloudCtx.fillRect(x-rx,y-ry,x+rx,y+ry);
+ cloudCtx.fillStyle=g;cloudCtx.fillRect(x-rx,y-ry,rx*2,ry*2);
 }
 const cloudTexture=new THREE.CanvasTexture(cloudCanvas);
 const cloudMaterial=new THREE.SpriteMaterial({
