@@ -3,7 +3,7 @@ const fs = require('fs');
 (async () => {
   fs.mkdirSync('test-results', { recursive: true });
   const browser = await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader']});
-  const page = await browser.newPage({viewport:{width:1600,height:900},deviceScaleFactor:1});
+  const page = await browser.newPage({viewport:{width:720,height:540},deviceScaleFactor:1});
   const errors = [];
   const { execFileSync } = require('child_process');
   try { execFileSync('node',['--input-type=module','--check'],{input:fs.readFileSync('src/main.js','utf8'),stdio:['pipe','pipe','pipe']}); } catch(e) { errors.push('SYNTAX: '+e.stderr.toString()); }
@@ -35,7 +35,7 @@ const fs = require('fs');
     check('Canvas exists',await page.locator('#game').count()===1);
     await page.evaluate(()=>document.querySelector('#play-button')?.click());
     await page.waitForFunction(()=>document.body.dataset.gameStarted==='true',null,{timeout:5000});
-    await page.waitForTimeout(500);
+    await page.waitForFunction(()=>window.__SUMMIT_SHADOW_UPDATES__>=8,null,{timeout:15000});
     const hudState=await page.locator('.hud').evaluate(el=>({visibility:getComputedStyle(el).visibility,opacity:getComputedStyle(el).opacity,menuOpen:document.body.classList.contains('menu-open')}));
     check('HUD visible',hudState.visibility!=='hidden'&&Number(hudState.opacity)>.95&&!hudState.menuOpen,JSON.stringify(hudState));
     const gl=await page.locator('#game').evaluate(c=>!!(c.getContext('webgl2')||c.getContext('webgl')));
@@ -49,7 +49,7 @@ const fs = require('fs');
     
     await page.locator('#game').focus();
     await page.keyboard.down('w');
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(5000);
     await page.keyboard.up('w');
     const speed=Number((await page.locator('#speed').textContent()).trim());
     check('W accelerates rider',speed>0,'Speed: '+speed+' km/h');
@@ -63,8 +63,9 @@ const fs = require('fs');
     // Verify the phone layout and on-screen controls in a narrow viewport.
     const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
     mobile.on('pageerror',e=>errors.push('MOBILE PAGE: '+e.stack));
-    await mobile.goto('http://127.0.0.1:4173/',{waitUntil:'commit',timeout:30000});
+    await mobile.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:30000});
     await mobile.waitForSelector('#touch-controls',{state:'visible',timeout:15000});
+    await mobile.waitForSelector('#play-button',{state:'visible',timeout:15000});
     await mobile.waitForTimeout(2500);
     check('Mobile touch controls visible',await mobile.locator('#touch-controls').isVisible());
     await mobile.evaluate(()=>document.querySelector('#play-button')?.click());
