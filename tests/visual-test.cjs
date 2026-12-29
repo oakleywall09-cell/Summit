@@ -32,12 +32,12 @@ const fs = require('fs');
     const gl=await page.locator('#game').evaluate(c=>!!(c.getContext('webgl2')||c.getContext('webgl')));
     check('WebGL context',gl);
     
-    await page.screenshot({path:'test-results/02-gameplay-snowboard.png',timeout:90000,animations:'disabled'});
+    
     await page.keyboard.press('c');
     await page.waitForTimeout(1200);
     const mode=(await page.locator('#mode').textContent()).trim();
     check('C switches discipline',mode==='SKI','Mode: '+mode);
-    await page.screenshot({path:'test-results/03-gameplay-ski.png',timeout:90000,animations:'disabled'});
+    
     await page.keyboard.down('w');
     await page.waitForTimeout(2500);
     await page.keyboard.up('w');
@@ -62,7 +62,7 @@ const fs = require('fs');
     check('Mobile accelerate control works',mobileSpeed>0,'Speed: '+mobileSpeed+' km/h');
     await mobile.locator('#touch-switch').click();
     check('Mobile discipline switch works',(await mobile.locator('#mode').textContent()).trim()==='SKI');
-    await mobile.screenshot({path:'test-results/04-mobile-controls.png',timeout:90000,animations:'disabled'});
+    
     await mobile.close();
   } catch(e) {
     errors.push('TEST: '+(e.stack||e));
