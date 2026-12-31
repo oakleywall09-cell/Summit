@@ -19,7 +19,7 @@ assert(source.includes('snowCanvas.width = snowCanvas.height = 1024;'),'high-res
 assert(source.includes('for (let i=0; i<104000; i++)'),'dense snow grain texture is missing');
 assert(source.includes('for(let i=0;i<2900;i++)'),'snow crystal flecks are missing');
 assert(source.includes("import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/SSAOPass.js'"),'screen-space ambient occlusion pass is missing');
-assert(source.includes('summitSsao.kernelRadius=15'),'SSAO contact-depth quality settings are missing');
+assert(source.includes('summitSsao.kernelRadius=8'),'optimized SSAO contact-depth settings are missing');
 assert(source.includes('new UnrealBloomPass('),'restrained highlight bloom is missing');
 assert(source.includes('if(postComposer){summitGrade.uniforms.uTime.value=clock.elapsedTime;postComposer.render();}else renderer.render(scene,camera);'),'desktop cinematic pipeline is not used by the render loop');
 assert(source.includes('window.__SUMMIT_POST_PROCESSING__={ssao:true,bloom:true}'),'post-processing diagnostic is missing');
@@ -33,3 +33,8 @@ assert(source.includes('window.__SUMMIT_RIDER_VISUAL_MODELS__=(window.__SUMMIT_R
 assert(source.includes('state.heading+=state.turn*dt*(.88+state.speed*.038)*speedAuthority;'),'responsive steering is not applied before forward movement');
 assert(source.includes('addEventListener(\'blur\',clearRideInputs);'),'stuck keyboard input is not cleared on focus loss');
 assert(source.includes("const rideKey=/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Space)$/"),'WASD and movement keys are not captured consistently');
+
+assert(source.includes("postComposer.setPixelRatio(Math.min(devicePixelRatio,1.12))"),'desktop post-processing render scale is not performance capped');
+assert(source.includes("isTouchDevice ? 1024 : 2048"),'desktop shadow map is not performance capped');
+assert(source.includes("isTouchDevice ? 320 : 380"),'terrain tessellation is not performance capped');
+assert(source.includes('window.__SUMMIT_HEADING__=state.heading;'),'live steering diagnostic is missing');
