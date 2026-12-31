@@ -18,13 +18,13 @@ assert(source.includes('for(let i=0;i<2300;i++)'),'fine snow sastrugi texture is
 assert(source.includes('snowCanvas.width = snowCanvas.height = 1024;'),'high-resolution snow texture is missing');
 assert(source.includes('for (let i=0; i<104000; i++)'),'dense snow grain texture is missing');
 assert(source.includes('for(let i=0;i<2900;i++)'),'snow crystal flecks are missing');
-assert(source.includes("import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/SSAOPass.js'"),'screen-space ambient occlusion pass is missing');
-assert(source.includes('summitSsao.kernelRadius=8'),'optimized SSAO contact-depth settings are missing');
-assert(source.includes('new UnrealBloomPass('),'restrained highlight bloom is missing');
-assert(source.includes('if(postComposer){summitGrade.uniforms.uTime.value=clock.elapsedTime;postComposer.render();}else renderer.render(scene,camera);'),'desktop cinematic pipeline is not used by the render loop');
-assert(source.includes('window.__SUMMIT_POST_PROCESSING__={ssao:true,bloom:true}'),'post-processing diagnostic is missing');
-assert(source.includes("import { ShaderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js'"),'cinematic color-grade pass is missing');
-assert(source.includes('window.__SUMMIT_CINEMATIC_GRADE__=true'),'cinematic grade diagnostic is missing');
+
+
+
+
+
+
+
 assert(source.includes('const alpineFill=new THREE.DirectionalLight(0xc8def0,.42)'),'cool alpine shadow fill is missing');
 assert(frame.includes('riderShadow.position.set(rider.position.x,ground+.025,rider.position.z)'),'athlete contact shadow does not follow terrain');
 console.log('SUMMIT quick checks passed: syntax, carved track ribbon, live track update, valley mist, dynamic shadows and athlete contact shadow.');
@@ -34,7 +34,17 @@ assert(source.includes('state.heading+=state.turn*dt*(.88+state.speed*.038)*spee
 assert(source.includes('addEventListener(\'blur\',clearRideInputs);'),'stuck keyboard input is not cleared on focus loss');
 assert(source.includes("const rideKey=/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Space)$/"),'WASD and movement keys are not captured consistently');
 
-assert(source.includes("postComposer.setPixelRatio(Math.min(devicePixelRatio,1.12))"),'desktop post-processing render scale is not performance capped');
-assert(source.includes("isTouchDevice ? 1024 : 2048"),'desktop shadow map is not performance capped');
-assert(source.includes("isTouchDevice ? 320 : 380"),'terrain tessellation is not performance capped');
+
+
+
 assert(source.includes('window.__SUMMIT_HEADING__=state.heading;'),'live steering diagnostic is missing');
+
+assert(!source.includes('SSAOPass'),'unstable multi-pass SSAO must remain disabled');
+assert(!source.includes('UnrealBloomPass'),'multi-pass bloom must remain disabled');
+assert(source.includes('renderer.setPixelRatio(Math.min(devicePixelRatio, isTouchDevice ? 1 : 1.1));'),'conservative render pixel ratio is missing');
+assert(source.includes('renderer.shadowMap.type = THREE.PCFShadowMap;'),'lower-cost shadow filtering is missing');
+assert(source.includes('sun.shadow.mapSize.set(1024, 1024);'),'conservative shadow-map size is missing');
+assert(source.includes('const skiPivots=[];'),'independent ski pivots for snowplough braking are missing');
+assert(source.includes('const wedge=brake?THREE.MathUtils.clamp(state.speed/18,.35,1)*.34:0;'),'S-key snowplough wedge is missing');
+assert(source.includes('window.__SUMMIT_SKI_WEDGE__=wedge;'),'snowplough diagnostic is missing');
+assert(source.includes('window.__SUMMIT_POST_PROCESSING__={ssao:false,bloom:false};'),'single-pass renderer diagnostic is missing');
