@@ -1491,6 +1491,7 @@ function frame(){
  skiGroup.rotation.x=THREE.MathUtils.damp(skiGroup.rotation.x,-slopeZ*.035,6,dt);
  // Snowplough braking: both ski tips spread outward while the tails stay closer.
  const wedge=brake?THREE.MathUtils.clamp(state.speed/18,.35,1)*.34:0;
+ window.__SUMMIT_SKI_WEDGE__=wedge;
  for(const ski of skiPivots)ski.pivot.rotation.y=THREE.MathUtils.damp(ski.pivot.rotation.y,-ski.side*wedge,12,dt);
  // Emit a short, wind-dispersing plume from the downhill edge while carving.
  sprayClock+=dt;
