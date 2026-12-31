@@ -28,3 +28,8 @@ assert(source.includes('window.__SUMMIT_CINEMATIC_GRADE__=true'),'cinematic grad
 assert(source.includes('const alpineFill=new THREE.DirectionalLight(0xc8def0,.42)'),'cool alpine shadow fill is missing');
 assert(frame.includes('riderShadow.position.set(rider.position.x,ground+.025,rider.position.z)'),'athlete contact shadow does not follow terrain');
 console.log('SUMMIT quick checks passed: syntax, carved track ribbon, live track update, valley mist, dynamic shadows and athlete contact shadow.');
+
+assert(source.includes('window.__SUMMIT_RIDER_VISUAL_MODELS__=(window.__SUMMIT_RIDER_VISUAL_MODELS__||0)+1'),'detailed static rider source models are not activated');
+assert(source.includes('state.heading+=state.turn*dt*(.88+state.speed*.038)*speedAuthority;'),'responsive steering is not applied before forward movement');
+assert(source.includes('addEventListener(\'blur\',clearRideInputs);'),'stuck keyboard input is not cleared on focus loss');
+assert(source.includes("const rideKey=/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Space)$/"),'WASD and movement keys are not captured consistently');
