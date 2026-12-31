@@ -1463,6 +1463,8 @@ function frame(){
  const acceleration=accel?20:0;
  const braking=brake?42:0;
  state.speed=THREE.MathUtils.clamp(state.speed+(acceleration+gravity*disciplineBoost-braking-state.speed*.46)*dt,0,state.mode==='SKI'?43:39);
+ window.__SUMMIT_SPEED__=state.speed;
+ window.__SUMMIT_HEADING__=state.heading;
  const dx=forwardX*state.speed*dt;
  const dz=forwardZ*state.speed*dt;
  rider.position.x+=dx;rider.position.z+=dz;
