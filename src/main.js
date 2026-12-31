@@ -1,20 +1,14 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import { Sky } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/objects/Sky.js';
-import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js';
-import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/SSAOPass.js';
-import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js';
-import { ShaderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js';
 
 const canvas = document.querySelector('#game');
 const isTouchDevice = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouchDevice, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, isTouchDevice ? 1.2 : 1.45));
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouchDevice ? 1 : 1.1));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = true;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -123,64 +117,11 @@ camera.position.set(0, 16, 28);
 // trees and equipment; restrained bloom only lifts direct sun glints. Mobile
 // keeps the lean forward renderer to protect frame rate and battery.
 let postComposer=null;
-let summitSsao=null;
 let summitGrade=null;
-if(!isTouchDevice){
- postComposer=new EffectComposer(renderer);
- postComposer.addPass(new RenderPass(scene,camera));
- summitSsao=new SSAOPass(scene,camera,innerWidth,innerHeight);
- summitSsao.kernelRadius=8;
- summitSsao.minDistance=.004;
- summitSsao.maxDistance=.16;
- postComposer.addPass(summitSsao);
- const summitBloom=new UnrealBloomPass(
-  new THREE.Vector2(innerWidth,innerHeight),.13,.42,.88
- );
- postComposer.addPass(summitBloom);
- summitGrade=new ShaderPass({
-  uniforms:{
-   tDiffuse:{value:null},
-   uTime:{value:0},
-   uVignette:{value:.19},
-   uGrain:{value:.012}
-  },
-  vertexShader:`varying vec2 vUv;
-   void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-  fragmentShader:`uniform sampler2D tDiffuse;
-   uniform float uTime;
-   uniform float uVignette;
-   uniform float uGrain;
-   varying vec2 vUv;
-   float summitFilmHash(vec2 p){
-    return fract(sin(dot(p,vec2(127.1,311.7))+uTime*0.071)*43758.5453);
-   }
-   void main(){
-    vec4 color=texture2D(tDiffuse,vUv);
-    vec3 c=color.rgb;
-    float luma=dot(c,vec3(.2126,.7152,.0722));
-    vec3 coolShadow=vec3(.965,.985,1.015);
-    vec3 warmLight=vec3(1.018,1.006,.982);
-    float shadowWeight=1.0-smoothstep(.12,.78,luma);
-    float highlightWeight=smoothstep(.38,.96,luma);
-    c*=mix(vec3(1.0),coolShadow,shadowWeight*.22);
-    c*=mix(vec3(1.0),warmLight,highlightWeight*.24);
-    vec2 centered=vUv-.5;
-    float vignette=1.0-uVignette*dot(centered,centered)*2.0;
-    c*=clamp(vignette,.82,1.0);
-    float grain=(summitFilmHash(gl_FragCoord.xy)-.5)*uGrain;
-    c+=grain;
-    gl_FragColor=vec4(c,color.a);
-   }`
-  });
- postComposer.addPass(summitGrade);
- postComposer.addPass(new OutputPass());
- window.__SUMMIT_CINEMATIC_GRADE__=true;
- postComposer.setPixelRatio(Math.min(devicePixelRatio,1.12));
- window.__SUMMIT_POST_PROCESSING__={ssao:true,bloom:true};
-}else{
- window.__SUMMIT_POST_PROCESSING__={ssao:false,bloom:false};
- window.__SUMMIT_CINEMATIC_GRADE__=false;
-}
+// A single direct render pass avoids multi-render-target post effects that
+// caused driver instability and black framebuffer tiles on some desktop GPUs.
+window.__SUMMIT_CINEMATIC_GRADE__=false;
+window.__SUMMIT_POST_PROCESSING__={ssao:false,bloom:false};
 
 const hemi = new THREE.HemisphereLight(0xdceafa, 0x53616a, 1.32);
 scene.add(hemi);
@@ -191,7 +132,7 @@ scene.add(alpineFill);
 const sun = new THREE.DirectionalLight(0xffedcf, 3.15);
 sun.position.set(-180, 260, 120);
 sun.castShadow = true;
-sun.shadow.mapSize.set(isTouchDevice ? 1024 : 2048, isTouchDevice ? 1024 : 2048);
+sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.camera.left = -185; sun.shadow.camera.right = 185;
 sun.shadow.camera.top = 185; sun.shadow.camera.bottom = -185;
 sun.shadow.camera.near = 1; sun.shadow.camera.far = 650;
@@ -1015,13 +956,18 @@ const riderRigControllers=[];
 const fallbackArms=[],fallbackLegs=[],fallbackElbows=[],fallbackKnees=[];
 const board=new THREE.Mesh(new THREE.BoxGeometry(1.0,.12,3.2),orangeMat);board.position.y=.12;board.castShadow=true;fallbackRider.add(board);
 const skiGroup=new THREE.Group();fallbackRider.add(skiGroup);
+const skiPivots=[];
 for(const side of [-1,1]){
+ const skiPivot=new THREE.Group();
+ skiPivot.position.set(side*.34,.13,0);
+ skiGroup.add(skiPivot);
  const ski=new THREE.Mesh(new THREE.BoxGeometry(.18,.10,3.45),orangeMat);
- ski.position.set(side*.34,.13,0);ski.castShadow=true;skiGroup.add(ski);
+ ski.castShadow=true;skiPivot.add(ski);
  const tip=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),orangeMat);
- tip.position.set(side*.34,.16,-1.68);tip.scale.set(1,.7,1.4);skiGroup.add(tip);
+ tip.position.set(0,.03,-1.68);tip.scale.set(1,.7,1.4);skiPivot.add(tip);
+ skiPivots.push({pivot:skiPivot,side});
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,2.0,6),blackMat);
- pole.position.set(side*.72,1.0,.2);pole.rotation.z=side*.18;skiGroup.add(pole);
+ pole.position.set(side*.72,.87,.2);pole.rotation.z=side*.18;skiGroup.add(pole);
 }
 skiGroup.visible=false;
 const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,5,10),jacketMat);torso.position.y=1.65;torso.castShadow=true;fallbackRider.add(torso);
@@ -1543,6 +1489,9 @@ function frame(){
  board.rotation.x=THREE.MathUtils.damp(board.rotation.x,-slopeZ*.035,6,dt);
  skiGroup.rotation.z=THREE.MathUtils.damp(skiGroup.rotation.z,-carve*.055,8,dt);
  skiGroup.rotation.x=THREE.MathUtils.damp(skiGroup.rotation.x,-slopeZ*.035,6,dt);
+ // Snowplough braking: both ski tips spread outward while the tails stay closer.
+ const wedge=brake?THREE.MathUtils.clamp(state.speed/18,.35,1)*.34:0;
+ for(const ski of skiPivots)ski.pivot.rotation.y=THREE.MathUtils.damp(ski.pivot.rotation.y,-ski.side*wedge,12,dt);
  // Emit a short, wind-dispersing plume from the downhill edge while carving.
  sprayClock+=dt;
  if(state.speed>7&&state.air===0&&Math.abs(state.turn)>.12&&sprayClock>.018){
@@ -1604,4 +1553,4 @@ function frame(){
  document.querySelector('#elevation').textContent=Math.round(ground)+' m';
  if(postComposer){summitGrade.uniforms.uTime.value=clock.elapsedTime;postComposer.render();}else renderer.render(scene,camera);
 }
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(postComposer)postComposer.setSize(innerWidth,innerHeight);});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
