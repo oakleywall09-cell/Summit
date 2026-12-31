@@ -1124,24 +1124,22 @@ function loadRiderModel(kind,url){
   window.__SUMMIT_RIDER_MODELS_LOADED__=(window.__SUMMIT_RIDER_MODELS_LOADED__||0)+1;
   window.__SUMMIT_RIDER_BONES_LOADED__=(window.__SUMMIT_RIDER_BONES_LOADED__||0)+rigBones.length;
   window.__SUMMIT_RIDER_CLIPS_LOADED__=(window.__SUMMIT_RIDER_CLIPS_LOADED__||0)+clipCount;
-  if(!rigBones.length&&!clipCount){
-   // The bundled Mint character files are static single-mesh exports, not
-   // rigged athletes. Keep the source assets as references and use the
-   // articulated in-game athlete rig rather than pretending they are animated.
+  const isStaticSource=!rigBones.length&&!clipCount;
+  if(isStaticSource){
+   // Keep the detailed source mesh in the scene even when it has no skeleton.
+   // Whole-body carve lean and terrain response still animate the visual model.
    window.__SUMMIT_RIDER_STATIC_MODELS__=(window.__SUMMIT_RIDER_STATIC_MODELS__||0)+1;
-   console.info('SUMMIT static source mesh checked; articulated athlete rig active:',kind);
-   fallbackRider.visible=true;
-   return;
   }
   rider.add(model);
   riderModels[kind]=model;
+  window.__SUMMIT_RIDER_VISUAL_MODELS__=(window.__SUMMIT_RIDER_VISUAL_MODELS__||0)+1;
   if(clipCount){
    const mixer=new THREE.AnimationMixer(model);
    gltf.animations.forEach(clip=>mixer.clipAction(clip).play());
    riderMixers.push(mixer);
   }
   if(rigBones.length)riderRigControllers.push({kind,bones:rigBones});
-  window.__SUMMIT_RIDER_RIGGED_MODELS__=(window.__SUMMIT_RIDER_RIGGED_MODELS__||0)+1;
+  if(rigBones.length||clipCount)window.__SUMMIT_RIDER_RIGGED_MODELS__=(window.__SUMMIT_RIDER_RIGGED_MODELS__||0)+1;
   model.visible=state.mode===(kind==='snowboard'?'SNOWBOARD':'SKI');
   fallbackRider.visible=!riderModels[state.mode==='SNOWBOARD'?'snowboard':'skier'];
   console.info('SUMMIT loaded CC0 rider model:',kind);
@@ -1172,13 +1170,20 @@ function setMode(){
  document.querySelector('#mode').textContent=state.mode;
 }
 function resetRide(){rider.position.set(18,terrain(18,-195)+.2,-195);state.speed=0;state.heading=Math.PI;state.air=0;state.airVelocity=0;}
+const clearRideInputs=()=>{
+ keys.clear();
+ for(const button of touchButtons)button.classList.remove('is-pressed');
+};
 addEventListener('keydown',e=>{
+ const rideKey=/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Space)$/.test(e.code);
+ if(rideKey)e.preventDefault();
  keys.add(e.code);
- if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
  if(e.code==='KeyC'&&!e.repeat)setMode();
  if(e.code==='KeyR'&&!e.repeat)resetRide();
 });
 addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',clearRideInputs);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearRideInputs();});
 const clock=new THREE.Clock();
 
 // Lightweight pooled snow spray. Particles are reused rather than allocated
@@ -1443,18 +1448,21 @@ function frame(){
  const brake=keys.has('KeyS')||keys.has('ArrowDown');
  const left=keys.has('KeyA')||keys.has('ArrowLeft');
  const right=keys.has('KeyD')||keys.has('ArrowRight');
+ const turnInput=(right?1:0)-(left?1:0);
+ // Steering is applied before movement so the board/skis travel along the
+ // direction the player is currently asking for, not one frame behind it.
+ state.turn=THREE.MathUtils.damp(state.turn,turnInput,10,dt);
+ const speedAuthority=.82+THREE.MathUtils.clamp(state.speed/24,0,1)*.58;
+ state.heading+=state.turn*dt*(.88+state.speed*.038)*speedAuthority;
  const forwardX=Math.sin(state.heading),forwardZ=-Math.cos(state.heading);
  const aheadHeight=terrain(rider.position.x+forwardX*3,rider.position.z+forwardZ*3);
  const behindHeight=terrain(rider.position.x-forwardX*3,rider.position.z-forwardZ*3);
  const gravity=THREE.MathUtils.clamp((behindHeight-aheadHeight)*.34,-5,8);
  const disciplineBoost=state.mode==='SKI'?1.12:1;
  // Integrate acceleration, slope gravity, braking and drag in seconds (frame-rate independent).
- const acceleration=accel?18:0;
- const braking=brake?36:0;
- state.speed=THREE.MathUtils.clamp(state.speed+(acceleration+gravity*disciplineBoost-braking-state.speed*.42)*dt,0,state.mode==='SKI'?43:39);
- const turnInput=(right?1:0)-(left?1:0);
- state.turn=THREE.MathUtils.damp(state.turn,turnInput,7,dt);
- state.heading+=state.turn*dt*(.55+state.speed*.025);
+ const acceleration=accel?20:0;
+ const braking=brake?42:0;
+ state.speed=THREE.MathUtils.clamp(state.speed+(acceleration+gravity*disciplineBoost-braking-state.speed*.46)*dt,0,state.mode==='SKI'?43:39);
  const dx=forwardX*state.speed*dt;
  const dz=forwardZ*state.speed*dt;
  rider.position.x+=dx;rider.position.z+=dz;
