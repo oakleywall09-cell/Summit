@@ -4,22 +4,21 @@ An open-world mountain skiing and snowboarding game.
 
 ## Project
 
-SUMMIT is a browser-based mountain freeride prototype. The current gameplay foundation focuses on one sealed alpine mountain, a summit start, a skier, and a finish area.
+SUMMIT is designed for desktop web browsers. Development files are maintained in this repository and can be edited from a phone or computer.
 
 ## Run locally
 
-Serve this folder with a local static web server and open it in a modern browser. Three.js is loaded from a CDN, so an internet connection is required.
+Use a local static web server to serve this folder, then open its URL in a modern desktop browser. The game uses Three.js modules from a CDN, so an internet connection is required.
 
 ## Controls
 
 - **W / Up Arrow** — accelerate
 - **S / Down Arrow** — brake
-- **D / Left Arrow** — steer left
-- **A / Right Arrow** — steer right
+- **A / D** — steer
 - **Space** — jump
 - **C** — switch skiing / snowboarding
 - **R** — reset
 
 ## Development status
 
-The project is being rebuilt in small, testable stages. Current priorities are a stable mountain shape, clear gameplay, responsive controls, and improved rider and equipment models.
+The game includes a procedural alpine mountain, skiing and snowboarding controls, weather particles, snowdrifts, and a growing library of CC0 environment assets. The detail-model vendor workflow targets up to 100 unique Poly Haven nature and surface-detail models, with procedural micro-detail variants as a fallback and performance-friendly supplement. This is an evolving indie game project, not an AAA production.

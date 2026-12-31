@@ -103,7 +103,7 @@ for(const side of [-1,1]){
  const ski=box(rider,.16,.075,2.5,bootMat,side*.19,.09,-.1);ski.rotation.y=side*.015;skis.push(ski);
  const tip=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),dark);tip.scale.set(1,.6,1.7);tip.position.set(side*.19,.13,-1.35);rider.add(tip);skiTips.push(tip);
 }
-const boardMat=new THREE.MeshStandardMaterial({color:0x253744,roughness:.42,metalness:.16});const board=box(rider,.48,.09,2.8,boardMat,0,.08,-.1);board.visible=true;const boardStripe=box(rider,.16,.012,2.35,suit,0,.132,-.1);boardStripe.visible=true;
+const boardMat=new THREE.MeshStandardMaterial({color:0x253744,roughness:.42,metalness:.16});const board=box(rider,.48,.09,2.8,boardMat,0,.08,-.1);board.visible=true;const boardStripe=box(rider,.16,.012,2.35,suit,0,.132,-.1);boardStripe.visible=true;skis.forEach(o=>o.visible=false);skiTips.forEach(o=>o.visible=false);
 const poleMat=new THREE.MeshStandardMaterial({color:0x66727b,metalness:.55,roughness:.4});
 for(const side of [-1,1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.018,.025,1.3,6),poleMat);p.position.set(side*.65,.65,-.55);p.rotation.x=-.22;rider.add(p);}
 
