@@ -11,7 +11,7 @@ import { ShaderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/
 const canvas = document.querySelector('#game');
 const isTouchDevice = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouchDevice, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, isTouchDevice ? 1.25 : 1.8));
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouchDevice ? 1.2 : 1.45));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -129,7 +129,7 @@ if(!isTouchDevice){
  postComposer=new EffectComposer(renderer);
  postComposer.addPass(new RenderPass(scene,camera));
  summitSsao=new SSAOPass(scene,camera,innerWidth,innerHeight);
- summitSsao.kernelRadius=15;
+ summitSsao.kernelRadius=8;
  summitSsao.minDistance=.004;
  summitSsao.maxDistance=.16;
  postComposer.addPass(summitSsao);
@@ -175,7 +175,7 @@ if(!isTouchDevice){
  postComposer.addPass(summitGrade);
  postComposer.addPass(new OutputPass());
  window.__SUMMIT_CINEMATIC_GRADE__=true;
- postComposer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ postComposer.setPixelRatio(Math.min(devicePixelRatio,1.12));
  window.__SUMMIT_POST_PROCESSING__={ssao:true,bloom:true};
 }else{
  window.__SUMMIT_POST_PROCESSING__={ssao:false,bloom:false};
@@ -191,7 +191,7 @@ scene.add(alpineFill);
 const sun = new THREE.DirectionalLight(0xffedcf, 3.15);
 sun.position.set(-180, 260, 120);
 sun.castShadow = true;
-sun.shadow.mapSize.set(isTouchDevice ? 1024 : 3072, isTouchDevice ? 1024 : 3072);
+sun.shadow.mapSize.set(isTouchDevice ? 1024 : 2048, isTouchDevice ? 1024 : 2048);
 sun.shadow.camera.left = -185; sun.shadow.camera.right = 185;
 sun.shadow.camera.top = 185; sun.shadow.camera.bottom = -185;
 sun.shadow.camera.near = 1; sun.shadow.camera.far = 650;
@@ -324,7 +324,7 @@ for(let i=0;i<13;i++){
 window.__SUMMIT_VALLEY_MIST_COUNT__=valleyMist.length;
 window.__SUMMIT_DYNAMIC_SHADOWS__=true;
 
-const size = 620, seg = isTouchDevice ? 360 : 460;
+const size = 620, seg = isTouchDevice ? 320 : 380;
 const positions = [], colors = [], uvs = [], indices = [];
 const color = new THREE.Color();
 for (let iz=0; iz<=seg; iz++) {
