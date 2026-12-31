@@ -43,7 +43,7 @@ const fs = require('fs');
     const gl=await page.locator('#game').evaluate(c=>!!(c.getContext('webgl2')||c.getContext('webgl')));
     check('WebGL context',gl);
     const cinematic=await page.evaluate(()=>({post:window.__SUMMIT_POST_PROCESSING__,grade:window.__SUMMIT_CINEMATIC_GRADE__===true}));
-    check('Desktop cinematic SSAO, bloom and color grade',cinematic.post?.ssao===true&&cinematic.post?.bloom===true&&cinematic.grade,JSON.stringify(cinematic));
+    check('Stable single-pass desktop renderer',cinematic.post?.ssao===false&&cinematic.post?.bloom===false&&!cinematic.grade,JSON.stringify(cinematic));
     
     
     await page.keyboard.press('c');
@@ -63,6 +63,11 @@ const fs = require('fs');
     await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyA',key:'a',bubbles:true,cancelable:true})));
     const headingAfter=await page.evaluate(()=>window.__SUMMIT_HEADING__||0);
     check('A steers the rider left',Math.abs(headingAfter-headingBefore)>.03,'Heading change: '+(headingAfter-headingBefore).toFixed(3));
+    await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyS',key:'s',bubbles:true,cancelable:true})));
+    await page.waitForTimeout(900);
+    const wedge=await page.evaluate(()=>window.__SUMMIT_SKI_WEDGE__||0);
+    await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyS',key:'s',bubbles:true,cancelable:true})));
+    check('S applies ski snowplough wedge',wedge>0,'Wedge angle: '+wedge.toFixed(3));
     const trackState=await page.evaluate(()=>({samples:window.__SUMMIT_TRACK_SAMPLES__||0,shadowUpdates:window.__SUMMIT_SHADOW_UPDATES__||0}));
     check('Rider leaves continuous snow tracks',trackState.samples>=4,JSON.stringify(trackState));
     check('Dynamic shadow frustum follows rider',trackState.shadowUpdates>0,JSON.stringify(trackState));
